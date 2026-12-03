@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { brand, type ShareImage } from '../data/site';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Tracker from '../components/Tracker.astro';
+import MetaPixel from '../components/MetaPixel.astro';
 
 interface Props {
   title: string;
@@ -67,6 +68,7 @@ const ogImage = new URL(image.src, site).href;
   <body data-property={property}>
     <slot />
     <WhatsAppButton text={whatsappText} />
+    <MetaPixel />
     <Tracker />
   </body>
 </html>

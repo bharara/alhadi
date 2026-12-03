@@ -1,0 +1,40 @@
+---
+// Meta (Facebook) Pixel, for retargeting site visitors and building lookalike audiences.
+// Tracker.astro reports WhatsApp clicks, calls and form sends to it through window.fbq.
+---
+
+<script>
+  import { metaPixelId as pixelId } from '../data/site';
+
+  type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[][]; loaded: boolean; version: string; push: Fbq };
+
+  // Only the production site reports, like Tracker.astro.
+  if (location.hostname === new URL(import.meta.env.SITE).hostname) {
+    // Meta's stub: queues calls until fbevents.js loads, then replays them.
+    const fbq = function (...args: unknown[]) {
+      if (fbq.callMethod) fbq.callMethod(...args);
+      else fbq.queue.push(args);
+    } as Fbq;
+    fbq.push = fbq;
+    fbq.loaded = true;
+    fbq.version = '2.0';
+    fbq.queue = [];
+    window.fbq = fbq;
+    window._fbq ??= fbq;
+
+    fbq('init', pixelId);
+    fbq('track', 'PageView');
+    const property = document.body.dataset.property;
+    if (property) fbq('track', 'ViewContent', { content_name: property, content_category: 'property' });
+
+    // fbevents.js is ~90 KB; fetch it once the page has rendered so it never delays first paint.
+    const load = () => {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.append(script);
+    };
+    if (document.readyState === 'complete') load();
+    else addEventListener('load', load, { once: true });
+  }
+</script>

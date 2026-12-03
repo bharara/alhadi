@@ -1,5 +1,6 @@
 ---
 // Cookieless site analytics: pageviews and enquiries go to the dashboard Worker at /a/e on this domain.
+// Enquiries also go to the Meta Pixel when MetaPixel.astro loaded it (it tracks pageviews itself).
 ---
 
 <script>
@@ -7,6 +8,9 @@
   type Landing = { referrer: string | null; utm: { source: string | null; medium: string | null; campaign: string | null } };
 
   const ENDPOINT = '/a/e';
+
+  // Meta's standard events: a WhatsApp click or call is a Contact, the callback form a Lead.
+  const META_EVENTS: Partial<Record<Kind, string>> = { whatsapp: 'Contact', call: 'Contact', form: 'Lead' };
 
   function stored<T>(key: string, create: () => T): T {
     try {
@@ -38,6 +42,8 @@
       if (!navigator.sendBeacon?.(ENDPOINT, new Blob([body], { type: 'text/plain' }))) {
         void fetch(ENDPOINT, { method: 'POST', body, keepalive: true }).catch(() => {});
       }
+      const metaEvent = META_EVENTS[kind];
+      if (metaEvent) window.fbq?.('track', metaEvent, { content_name: property ?? undefined, method: kind });
     };
 
     send('pageview');

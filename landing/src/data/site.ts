@@ -59,6 +59,9 @@ export const contact = {
 /** The dashboard Worker that serves the listings chosen for the site. Override with PUBLIC_LISTINGS_API in dev. */
 export const listingsApi: string = import.meta.env.PUBLIC_LISTINGS_API ?? 'https://crm.bestbuilderdeveloper.com';
 
+/** Meta Pixel (Events Manager dataset) for ad retargeting; public, it ships in every page. */
+export const metaPixelId = '2394147638003917';
+
 export const waLink = (text: string) => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export interface Stat {

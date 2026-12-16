@@ -6,6 +6,7 @@ import { contact, projects } from '../data/site';
 const current = Astro.url.pathname;
 const leftLinks = projects.map((p) => ({ href: `/${p.slug}/`, label: p.name }));
 const rightLinks = [
+  { href: '/about/', label: 'About' },
   { href: '/properties/', label: 'Properties' },
   { href: '/articles/', label: 'Articles' },
   { href: '#contact', label: 'Contact' },

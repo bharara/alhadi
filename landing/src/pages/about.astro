@@ -1,0 +1,228 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import About from '../components/About.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Group from '../components/Group.astro';
+import Footer from '../components/Footer.astro';
+import logo from '../assets/logo.png';
+import { brand, contact, group, projects, waLink } from '../data/site';
+import { aboutGraph } from '../data/schema';
+
+const site = Astro.site!;
+const logoUrl = new URL((await getImage({ src: logo, width: 360, format: 'png' })).src, site).href;
+const { address } = contact;
+const visitHref = waLink(`Assalam o Alaikum, I'd like to visit your office near the Sitara Villas main gate.`);
+---
+
+<Base
+  title="About Us | Best Builders & Developers, Faisalabad"
+  description="Best Builders & Developers is a Faisalabad property dealer and developer behind Sitara Villas Best Block, Abdullah Gardens and City Walk. Visit our office near the Sitara Villas main gate, Main Canal Road."
+  jsonLd={aboutGraph(site, logoUrl)}
+>
+  <header class="wrap"><Nav /></header>
+  <main>
+    <section class="wrap intro" aria-labelledby="about-page-title">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-current="page">About us</li>
+        </ol>
+      </nav>
+      <span class="kicker">About us</span>
+      <h1 id="about-page-title">{brand}</h1>
+      <p class="lead">
+        We develop and sell plots on Faisalabad's Canal corridor, and our sister companies build and furnish the homes that go on them. Our office is
+        near the Sitara Villas main gate on Main Canal Road.
+      </p>
+    </section>
+
+    <About kicker="Who we are" cta={{ href: '#office', label: 'Visit our office' }} />
+
+    <section class="sec" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <span class="kicker">Our projects</span>
+        <h2 id="projects-title">Three projects on the<br /><span class="gold">Canal corridor.</span></h2>
+        <div class="projects">
+          {projects.map((p) => <ProjectCard project={p} sizes="(max-width: 1000px) 100vw, 33vw" />)}
+        </div>
+      </div>
+    </section>
+
+    <Group companies={group} />
+
+    <section class="sec alt" id="office" aria-labelledby="office-title">
+      <div class="wrap loc">
+        <div>
+          <span class="kicker">Visit us</span>
+          <h2 id="office-title">Our<br /><span class="gold">office.</span></h2>
+          <address>
+            <b>{brand}</b><br />
+            {address.street}<br />
+            {address.city}, {address.postalCode}<br />
+            {address.region}, {address.country}
+          </address>
+          <ul class="lines">
+            <li><span>Phone</span><a href={`tel:${contact.phoneTel}`}>{contact.phoneDisplay}</a></li>
+            <li><span>Email</span><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          </ul>
+          <p class="note">Walk in, or message us first and an advisor will meet you and take you round the plots. Site visits are free.</p>
+          <div class="row">
+            <a class="btn btn-gold" href={contact.maps.url} target="_blank" rel="noopener">Open in Google Maps</a>
+            <a class="btn btn-outline" href={visitHref} target="_blank" rel="noopener">Plan a visit</a>
+          </div>
+        </div>
+        <div class="map">
+          <iframe
+            src={contact.maps.embed}
+            title={`Map showing the ${brand} office near the Sitara Villas main gate, Faisalabad`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .intro {
+    padding-top: 50px;
+    padding-bottom: 70px;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    list-style: none;
+    font-size: 13px;
+    color: var(--mut);
+    margin-bottom: 26px;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 10px;
+    color: var(--gold);
+  }
+  .crumbs a:hover {
+    color: var(--gold-2);
+  }
+  h1 {
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 88px);
+    line-height: 0.92;
+    margin: 16px 0 22px;
+    max-width: 1000px;
+  }
+  .lead {
+    color: #cfc8bb;
+    font-size: 18px;
+    line-height: 1.7;
+    max-width: 680px;
+  }
+  .sec {
+    padding: 120px 0;
+    border-top: 1px solid var(--line);
+  }
+  .sec.alt {
+    background: var(--bg-2);
+  }
+  h2 {
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
+    margin: 14px 0 40px;
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .loc {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 70px;
+    align-items: center;
+  }
+  .loc h2 {
+    margin-bottom: 30px;
+  }
+  address {
+    font-style: normal;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #cfc8bb;
+  }
+  address b {
+    color: var(--txt);
+  }
+  .lines {
+    list-style: none;
+    margin: 26px 0;
+    border-top: 1px solid var(--line);
+  }
+  .lines li {
+    display: flex;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .lines span {
+    width: 70px;
+    flex-shrink: 0;
+    color: var(--mut);
+  }
+  .lines a {
+    color: var(--gold-2);
+    overflow-wrap: anywhere;
+  }
+  .note {
+    color: var(--mut);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 460px;
+    margin-bottom: 30px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .map {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--card);
+  }
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(0.3) contrast(1.05);
+  }
+
+  @media (max-width: 1000px) {
+    .projects {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 900px) {
+    .intro {
+      padding-top: 24px;
+      padding-bottom: 40px;
+    }
+    .sec {
+      padding: 72px 0;
+    }
+    .loc {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .row .btn {
+      flex: 1;
+    }
+  }
+</style>

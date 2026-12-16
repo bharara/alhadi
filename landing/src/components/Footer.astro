@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import { contact, projects } from '../data/site';
+import { contact, fullAddress, projects } from '../data/site';
 
 const year = new Date().getFullYear();
 const wa = `https://wa.me/${contact.whatsapp}`;
@@ -33,7 +33,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <div>
         <h5>Company</h5>
         <ul>
-          <li><a href="/#about">About us</a></li>
+          <li><a href="/about/">About us</a></li>
           <li><a href="/articles/">Articles</a></li>
           <li><a href={contact.group} target="_blank" rel="noopener">Best Builders Interiors</a></li>
           <li><a href={contact.group} target="_blank" rel="noopener">Best Builders Homes</a></li>
@@ -45,7 +45,9 @@ const wa = `https://wa.me/${contact.whatsapp}`;
           <li><a href={`tel:${contact.phoneTel}`}>UAN {contact.phoneDisplay}</a></li>
           <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-          <li>{contact.city}</li>
+          <li>
+            <address><a href={contact.maps.url} target="_blank" rel="noopener">{fullAddress()}</a></address>
+          </li>
         </ul>
       </div>
     </div>
@@ -111,6 +113,10 @@ const wa = `https://wa.me/${contact.whatsapp}`;
     color: var(--mut);
     font-size: 14px;
     margin-bottom: 10px;
+  }
+  address {
+    font-style: normal;
+    line-height: 1.6;
   }
   li a:hover,
   .credit a {

@@ -3,6 +3,14 @@ import { Image } from 'astro:assets';
 import homes from '../assets/sitara/homes.jpg';
 import { contact } from '../data/site';
 
+interface Props {
+  kicker?: string;
+  /** The main button: the about page on the home page, the office map on the about page. */
+  cta?: { href: string; label: string };
+}
+
+const { kicker = 'About us', cta = { href: '/about/', label: 'More about us' } } = Astro.props;
+
 const points = [
   { title: 'Property dealing', text: 'Verified plots and homes, with file, transfer and payment-plan help from the first call to possession.' },
   { title: 'Development', text: 'Our own projects on the Canal corridor: Sitara Villas Best Block, Abdullah Gardens and City Walk.' },
@@ -16,7 +24,7 @@ const points = [
       <Image src={homes} alt="Completed homes along a green avenue in Sitara Villas, Faisalabad" widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 45vw" />
     </div>
     <div class="text">
-      <span class="kicker">About us</span>
+      <span class="kicker">{kicker}</span>
       <h2 id="about-title">Faisalabad's<br /><span class="gold">property people.</span></h2>
       <p class="lede">
         Best Builders &amp; Developers is a property dealer and real estate developer in Faisalabad. We sell residential and commercial plots in our
@@ -33,7 +41,7 @@ const points = [
         }
       </ul>
       <div class="row">
-        <a class="btn btn-gold" href="#projects">See our projects</a>
+        <a class="btn btn-gold" href={cta.href}>{cta.label}</a>
         <a class="btn btn-outline" href={`tel:${contact.phoneTel}`}>Call {contact.phoneDisplay}</a>
       </div>
     </div>

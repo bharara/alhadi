@@ -50,7 +50,19 @@ export const contact = {
   phoneTel: '+923110731111',
   whatsapp: '923110731111',
   email: 'sales@bestbuilderdeveloper.com',
-  city: 'Faisalabad, Pakistan',
+  address: {
+    street: 'Near Main Gate, Sitara Villas, Main Canal Road',
+    city: 'Faisalabad',
+    postalCode: '38000',
+    region: 'Punjab',
+    country: 'Pakistan',
+  },
+  /** Our Google Business Profile listing, by its Maps CID: the pin, reviews and directions. */
+  maps: {
+    url: 'https://maps.google.com/?cid=13010482810614473871',
+    embed: 'https://maps.google.com/maps?cid=13010482810614473871&output=embed',
+    geo: { latitude: 31.4819636, longitude: 73.209233 },
+  },
   facebook: 'https://www.facebook.com/Bestbuildersdevelopers/',
   instagram: 'https://www.instagram.com/best_builders_developers/',
   group: 'https://www.bestbuilders.pk/',
@@ -61,6 +73,8 @@ export const listingsApi: string = import.meta.env.PUBLIC_LISTINGS_API ?? 'https
 
 /** Meta Pixel (Events Manager dataset) for ad retargeting; public, it ships in every page. */
 export const metaPixelId = '2394147638003917';
+
+export const fullAddress = (a = contact.address) => `${a.street}, ${a.city}, ${a.postalCode}, ${a.region}, ${a.country}`;
 
 export const waLink = (text: string) => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 

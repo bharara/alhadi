@@ -7,6 +7,7 @@ export const GET: APIRoute = ({ site }) => {
   const today = new Date().toISOString().slice(0, 10);
   const entries = [
     { path: '/', lastmod: today, priority: '1.0' },
+    { path: '/about/', lastmod: today, priority: '0.8' },
     ...projects.map((p) => ({ path: `/${p.slug}/`, lastmod: today, priority: '0.9' })),
     { path: '/properties/', lastmod: today, priority: '0.9' },
     ...listings.map((l) => ({ path: listingPath(l), lastmod: l.updated_at.slice(0, 10), priority: '0.8' })),

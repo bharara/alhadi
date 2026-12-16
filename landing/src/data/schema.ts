@@ -15,7 +15,16 @@ export function organization(site: URL, logo: string) {
     telephone: contact.phoneTel,
     email: contact.email,
     areaServed: { '@type': 'City', name: 'Faisalabad' },
-    address: { '@type': 'PostalAddress', addressLocality: 'Faisalabad', addressRegion: 'Punjab', addressCountry: 'PK' },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: contact.address.street,
+      addressLocality: contact.address.city,
+      postalCode: contact.address.postalCode,
+      addressRegion: contact.address.region,
+      addressCountry: 'PK',
+    },
+    geo: { '@type': 'GeoCoordinates', ...contact.maps.geo },
+    hasMap: contact.maps.url,
     sameAs: [contact.facebook, contact.instagram, contact.group],
     parentOrganization: { '@type': 'Organization', name: 'Best Builders', url: contact.group },
   };
@@ -43,6 +52,35 @@ export function homeGraph(site: URL, logo: string) {
           name: p.fullName,
           url: new URL(`/${p.slug}/`, site).href,
         })),
+      },
+    ],
+  };
+}
+
+export function aboutGraph(site: URL, logo: string) {
+  const url = new URL('/about/', site).href;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organization(site, logo),
+      {
+        '@type': 'AboutPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: `About ${brand}`,
+        inLanguage: 'en-PK',
+        about: { '@id': orgId(site) },
+        mainEntity: { '@id': orgId(site) },
+        publisher: { '@id': orgId(site) },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: site.href },
+          { '@type': 'ListItem', position: 2, name: 'About us', item: url },
+        ],
       },
     ],
   };

@@ -3,6 +3,12 @@ import { Image } from 'astro:assets';
 import homes from '../assets/sitara/homes.jpg';
 import { contact } from '../data/site';
 
+interface Props {
+  cta: { href: string; label: string };
+}
+
+const { cta } = Astro.props;
+
 const points = [
   { title: 'Property dealing', text: 'Verified plots and homes, with file, transfer and payment-plan help from the first call to possession.' },
   { title: 'Development', text: 'Our own projects on the Canal corridor: Sitara Villas Best Block, Abdullah Gardens and City Walk.' },
@@ -33,7 +39,7 @@ const points = [
         }
       </ul>
       <div class="row">
-        <a class="btn btn-gold" href="#projects">See our projects</a>
+        <a class="btn btn-gold" href={cta.href}>{cta.label}</a>
         <a class="btn btn-outline" href={`tel:${contact.phoneTel}`}>Call {contact.phoneDisplay}</a>
       </div>
     </div>

@@ -4,6 +4,17 @@ import { brand, contact, projects, type Project } from './site';
 
 export const orgId = (site: URL) => new URL('/#organization', site).href;
 
+export interface Crumb {
+  name: string;
+  href: string;
+}
+
+export const breadcrumbList = (crumbs: Crumb[], site: URL, id?: string) => ({
+  '@type': 'BreadcrumbList',
+  ...(id && { '@id': id }),
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, site).href })),
+});
+
 export function organization(site: URL, logo: string) {
   return {
     '@type': 'RealEstateAgent',
@@ -15,8 +26,16 @@ export function organization(site: URL, logo: string) {
     telephone: contact.phoneTel,
     email: contact.email,
     areaServed: { '@type': 'City', name: 'Faisalabad' },
-    address: { '@type': 'PostalAddress', addressLocality: 'Faisalabad', addressRegion: 'Punjab', addressCountry: 'PK' },
-    sameAs: [contact.facebook, contact.instagram, contact.group],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: contact.address.street,
+      addressLocality: contact.address.city,
+      postalCode: contact.address.postalCode,
+      addressRegion: contact.address.region,
+      addressCountry: contact.address.countryCode,
+    },
+    geo: { '@type': 'GeoCoordinates', ...contact.maps.geo },
+    sameAs: [...Object.values(contact.social), contact.group, contact.maps.url],
     parentOrganization: { '@type': 'Organization', name: 'Best Builders', url: contact.group },
   };
 }
@@ -48,7 +67,29 @@ export function homeGraph(site: URL, logo: string) {
   };
 }
 
-export function projectGraph(p: Project, site: URL, logo: string, image: string, gallery: string[] = []) {
+export function aboutGraph(site: URL, logo: string, crumbs: Crumb[]) {
+  const url = new URL('/about/', site).href;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organization(site, logo),
+      {
+        '@type': 'AboutPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: `About ${brand}`,
+        inLanguage: 'en-PK',
+        about: { '@id': orgId(site) },
+        mainEntity: { '@id': orgId(site) },
+        publisher: { '@id': orgId(site) },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      breadcrumbList(crumbs, site, `${url}#breadcrumb`),
+    ],
+  };
+}
+
+export function projectGraph(p: Project, site: URL, logo: string, image: string, crumbs: Crumb[], gallery: string[] = []) {
   const url = new URL(`/${p.slug}/`, site).href;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapQuery)}`;
   return {
@@ -106,14 +147,7 @@ export function projectGraph(p: Project, site: URL, logo: string, image: string,
             },
           ]
         : []),
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${url}#breadcrumb`,
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: site.href },
-          { '@type': 'ListItem', position: 2, name: p.fullName, item: url },
-        ],
-      },
+      breadcrumbList(crumbs, site, `${url}#breadcrumb`),
       {
         '@type': 'FAQPage',
         '@id': `${url}#faq`,

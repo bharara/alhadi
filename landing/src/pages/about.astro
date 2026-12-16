@@ -1,0 +1,151 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import About from '../components/About.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Group from '../components/Group.astro';
+import Location from '../components/Location.astro';
+import Footer from '../components/Footer.astro';
+import logo from '../assets/logo.png';
+import { brand, contact, group, officeAddress, projects, waLink } from '../data/site';
+import { aboutGraph, type Crumb } from '../data/schema';
+
+const site = Astro.site!;
+const logoUrl = new URL((await getImage({ src: logo, width: 360, format: 'png' })).src, site).href;
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'About us', href: '/about/' },
+];
+---
+
+<Base
+  title="About Us | Best Builders & Developers, Faisalabad"
+  description="Best Builders & Developers is a Faisalabad property dealer and developer behind Sitara Villas Best Block, Abdullah Gardens and City Walk. Visit our office near the Sitara Villas main gate, Main Canal Road."
+  jsonLd={aboutGraph(site, logoUrl, crumbs)}
+>
+  <header class="wrap"><Nav /></header>
+  <main>
+    <section class="wrap intro" aria-labelledby="about-page-title">
+      <Breadcrumbs crumbs={crumbs} />
+      <span class="kicker">Real estate &amp; development</span>
+      <h1 id="about-page-title">{brand}</h1>
+      <p class="lead">
+        We develop and sell plots on Faisalabad's Canal corridor, and our sister companies build and furnish the homes that go on them. Our office is
+        near the Sitara Villas main gate on Main Canal Road.
+      </p>
+    </section>
+
+    <About cta={{ href: '#office', label: 'Visit our office' }} />
+
+    <section class="sec" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <span class="kicker">Our projects</span>
+        <h2 id="projects-title">Where we're<br /><span class="gold">building.</span></h2>
+        <div class="projects">
+          {projects.map((p) => <ProjectCard project={p} sizes="(max-width: 1200px) 100vw, 33vw" />)}
+        </div>
+      </div>
+    </section>
+
+    <Group companies={group} />
+
+    <Location
+      id="office"
+      kicker="Visit us"
+      title={['Our', 'office.']}
+      address={[brand, ...officeAddress]}
+      map={{ src: contact.maps.embed, title: `Map showing the ${brand} office in Faisalabad` }}
+      actions={[
+        { href: contact.maps.url, label: 'Open in Google Maps' },
+        { href: waLink(`Assalam o Alaikum, I'd like to visit your office.`), label: 'Plan a visit' },
+      ]}
+      alt
+    >
+      <ul class="lines">
+        <li><span>Phone</span><a href={`tel:${contact.phoneTel}`}>{contact.phoneDisplay}</a></li>
+        <li><span>Email</span><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+      </ul>
+      <p class="note">Walk in, or message us first and an advisor will meet you and take you round the plots. Site visits are free.</p>
+    </Location>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .intro {
+    padding-top: 50px;
+    padding-bottom: 70px;
+  }
+  h1 {
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 88px);
+    line-height: 0.92;
+    margin: 16px 0 22px;
+    max-width: 1000px;
+  }
+  .lead {
+    color: #cfc8bb;
+    font-size: 18px;
+    line-height: 1.7;
+    max-width: 680px;
+  }
+  .sec {
+    padding: 120px 0;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
+    margin: 14px 0 40px;
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .lines {
+    list-style: none;
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+  }
+  .lines li {
+    display: flex;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .lines span {
+    width: 70px;
+    flex-shrink: 0;
+    color: var(--mut);
+  }
+  .lines a {
+    color: var(--gold-2);
+    overflow-wrap: anywhere;
+  }
+  .note {
+    color: var(--mut);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 460px;
+    margin-top: 22px;
+  }
+
+  @media (max-width: 1200px) {
+    .projects {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 900px) {
+    .intro {
+      padding-top: 24px;
+      padding-bottom: 40px;
+    }
+    .sec {
+      padding: 72px 0;
+    }
+  }
+</style>

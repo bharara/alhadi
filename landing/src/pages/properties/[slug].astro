@@ -4,13 +4,14 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import Modal from '../../components/Modal.astro';
 import logo from '../../assets/logo.png';
 import { contact, enquiryOptions, projects, waLink } from '../../data/site';
 import { listingFacts, listingPath, listings, listingMessage, photoSrcset, shareImage, type Listing } from '../../data/listings';
-import { orgId, organization } from '../../data/schema';
+import { breadcrumbList, orgId, organization, type Crumb } from '../../data/schema';
 
 export const getStaticPaths = (() => listings.map((listing) => ({ params: { slug: listing.slug }, props: { listing } }))) satisfies GetStaticPaths;
 
@@ -26,7 +27,7 @@ const sold = l.status === 'sold';
 const [cover, ...rest] = l.photos;
 const logoUrl = new URL((await getImage({ src: logo, width: 360, format: 'png' })).src, site).href;
 // Properties sit under their town (project page); ones without a town sit under the directory.
-const crumbs = [
+const crumbs: Crumb[] = [
   { name: 'Home', href: '/' },
   project ? { name: project.name, href: `/${project.slug}/` } : { name: 'Properties', href: '/properties/' },
   { name: l.title, href: listingPath(l) },
@@ -68,10 +69,7 @@ const jsonLd = {
       },
       ...(project && { contentLocation: { '@type': 'Place', name: `${project.fullName}, Faisalabad`, url: new URL(`/${project.slug}/`, site).href } }),
     },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, site).href })),
-    },
+    breadcrumbList(crumbs, site),
   ],
 };
 ---
@@ -87,12 +85,7 @@ const jsonLd = {
   <header class="wrap"><Nav /></header>
   <main>
     <section class="wrap top" aria-labelledby="listing-title">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <ol>
-          {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
-          <li aria-current="page">{l.title}</li>
-        </ol>
-      </nav>
+      <Breadcrumbs crumbs={crumbs} />
       {
         sold && (
           <p class="sold-banner" role="status">
@@ -260,23 +253,6 @@ const jsonLd = {
   .top {
     padding-top: 50px;
     padding-bottom: 36px;
-  }
-  .crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    list-style: none;
-    font-size: 13px;
-    color: var(--mut);
-    margin-bottom: 26px;
-  }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 10px;
-    color: var(--gold);
-  }
-  .crumbs a:hover {
-    color: var(--gold-2);
   }
   .sold-banner {
     border: 1px solid rgba(243, 220, 174, 0.35);

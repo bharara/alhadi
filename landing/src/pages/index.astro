@@ -26,7 +26,7 @@ const logoUrl = new URL((await getImage({ src: logo, width: 360, format: 'png' }
   <Hero />
   <main>
     <StatsTicker stats={stats} availability="Plots available now in Sitara Villas, Abdullah Gardens & City Walk" />
-    <About />
+    <About cta={{ href: '/about/', label: 'More about us' }} />
     <section id="projects" aria-labelledby="projects-title">
       <div class="projects-head">
         <div class="wrap">

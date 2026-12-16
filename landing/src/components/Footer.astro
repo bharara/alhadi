@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import { contact, projects } from '../data/site';
+import { contact, officeAddress, projects } from '../data/site';
 
 const year = new Date().getFullYear();
 const wa = `https://wa.me/${contact.whatsapp}`;
@@ -33,7 +33,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <div>
         <h5>Company</h5>
         <ul>
-          <li><a href="/#about">About us</a></li>
+          <li><a href="/about/">About us</a></li>
           <li><a href="/articles/">Articles</a></li>
           <li><a href={contact.group} target="_blank" rel="noopener">Best Builders Interiors</a></li>
           <li><a href={contact.group} target="_blank" rel="noopener">Best Builders Homes</a></li>
@@ -45,7 +45,9 @@ const wa = `https://wa.me/${contact.whatsapp}`;
           <li><a href={`tel:${contact.phoneTel}`}>UAN {contact.phoneDisplay}</a></li>
           <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-          <li>{contact.city}</li>
+          <li>
+            <address><a href={contact.maps.url} target="_blank" rel="noopener">{officeAddress.join(', ')}</a></address>
+          </li>
         </ul>
       </div>
     </div>
@@ -53,8 +55,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <span>© {year} Best Builders &amp; Developers</span>
       <span class="credit">Made by <a href="https://exprtec.com/" target="_blank" rel="noopener">Exprtec</a></span>
       <span class="social">
-        <a href={contact.facebook} target="_blank" rel="noopener">Facebook</a>
-        <a href={contact.instagram} target="_blank" rel="noopener">Instagram</a>
+        {Object.entries(contact.social).map(([name, href]) => <a href={href} target="_blank" rel="noopener">{name}</a>)}
       </span>
     </div>
   </div>
@@ -112,6 +113,9 @@ const wa = `https://wa.me/${contact.whatsapp}`;
     font-size: 14px;
     margin-bottom: 10px;
   }
+  address {
+    line-height: 1.6;
+  }
   li a:hover,
   .credit a {
     color: var(--gold-2);
@@ -132,7 +136,8 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   }
   .social {
     display: flex;
-    gap: 18px;
+    flex-wrap: wrap;
+    gap: 8px 18px;
   }
 
   @media (max-width: 900px) {

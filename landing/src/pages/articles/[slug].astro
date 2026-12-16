@@ -5,11 +5,12 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import logo from '../../assets/logo.png';
 import { brand, contact, projects, waLink } from '../../data/site';
 import { shareImage } from '../../data/listings';
 import { articlePath, articles, formatDate, readingMinutes, type Article } from '../../data/articles';
-import { orgId, organization } from '../../data/schema';
+import { breadcrumbList, orgId, organization, type Crumb } from '../../data/schema';
 
 export const getStaticPaths = (() => articles.map((article) => ({ params: { slug: article.slug }, props: { article } }))) satisfies GetStaticPaths;
 
@@ -31,7 +32,7 @@ const sameProject = (x: Article) => Boolean(a.project_slug) && x.project_slug ==
 const related = [...others.filter(sameProject), ...others.filter((x) => !sameProject(x))].slice(0, 3);
 const askHref = waLink(`Assalam o Alaikum, I read "${a.title}" on your website and have a question. ${url}`);
 
-const crumbs = [
+const crumbs: Crumb[] = [
   { name: 'Home', href: '/' },
   { name: 'Articles', href: '/articles/' },
   { name: a.title, href: articlePath(a) },
@@ -60,10 +61,7 @@ const jsonLd = {
       ...(project && { about: { '@type': 'Place', name: `${project.fullName}, Faisalabad`, url: new URL(`/${project.slug}/`, site).href } }),
       isPartOf: { '@type': 'Blog', '@id': new URL('/articles/#blog', site).href },
     },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, site).href })),
-    },
+    breadcrumbList(crumbs, site),
   ],
 };
 ---
@@ -78,11 +76,7 @@ const jsonLd = {
   <main>
     <article class="post" aria-labelledby="post-title">
       <header class="wrap head">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol>
-            {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
-          </ol>
-        </nav>
+        <Breadcrumbs crumbs={crumbs} />
         {a.tags.length > 0 && <p class="kicker">{a.tags.join(' · ')}</p>}
         <h1 id="post-title">{a.title}</h1>
         {a.excerpt && <p class="dek">{a.excerpt}</p>}
@@ -149,25 +143,8 @@ const jsonLd = {
     padding-top: 50px;
     padding-bottom: 40px;
   }
-  .head > :not(.crumbs) {
+  .head > * {
     max-width: 960px;
-  }
-  .crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    list-style: none;
-    font-size: 13px;
-    color: var(--mut);
-    margin-bottom: 26px;
-  }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 10px;
-    color: var(--gold);
-  }
-  .crumbs a:hover {
-    color: var(--gold-2);
   }
   h1 {
     font-weight: 800;

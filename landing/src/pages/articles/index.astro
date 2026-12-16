@@ -3,13 +3,18 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { articlePath, articles } from '../../data/articles';
 import { shareImage } from '../../data/listings';
 import { brand } from '../../data/site';
-import { orgId } from '../../data/schema';
+import { breadcrumbList, orgId, type Crumb } from '../../data/schema';
 
 const site = Astro.site!;
 const url = new URL('/articles/', site).href;
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: 'Articles', href: '/articles/' },
+];
 const cover = articles.find((a) => a.cover)?.cover ?? undefined;
 
 const jsonLd = {
@@ -24,13 +29,7 @@ const jsonLd = {
       publisher: { '@id': orgId(site) },
       blogPost: articles.map((a) => ({ '@type': 'BlogPosting', headline: a.title, url: new URL(articlePath(a), site).href, datePublished: a.published_at })),
     },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: site.href },
-        { '@type': 'ListItem', position: 2, name: 'Articles', item: url },
-      ],
-    },
+    breadcrumbList(crumbs, site),
   ],
 };
 ---
@@ -44,12 +43,7 @@ const jsonLd = {
   <header class="wrap"><Nav /></header>
   <main>
     <section class="wrap intro" aria-labelledby="articles-title">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/">Home</a></li>
-          <li aria-current="page">Articles</li>
-        </ol>
-      </nav>
+      <Breadcrumbs crumbs={crumbs} />
       <span class="kicker">Guides &amp; news</span>
       <h1 id="articles-title">Articles</h1>
       <p class="lead">Advice on buying, building and investing in Faisalabad property, and updates from our projects on the Canal corridor.</p>
@@ -75,23 +69,6 @@ const jsonLd = {
   .intro {
     padding-top: 50px;
     padding-bottom: 50px;
-  }
-  .crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    list-style: none;
-    font-size: 13px;
-    color: var(--mut);
-    margin-bottom: 26px;
-  }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 10px;
-    color: var(--gold);
-  }
-  .crumbs a:hover {
-    color: var(--gold-2);
   }
   h1 {
     font-weight: 800;

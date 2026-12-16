@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import { contact, waLink } from '../../data/site';
 import { listingPath, listings, shareImage } from '../../data/listings';
@@ -36,12 +37,7 @@ const askHref = waLink("Assalam o Alaikum, please share the plots and properties
   <header class="wrap"><Nav /></header>
   <main>
     <section class="wrap intro" aria-labelledby="dir-title">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/">Home</a></li>
-          <li aria-current="page">Properties</li>
-        </ol>
-      </nav>
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Properties', href: '/properties/' }]} />
       <span class="kicker">{available} available now</span>
       <h1 id="dir-title">Properties<br /><span class="gold">for sale</span></h1>
       <p class="lead">
@@ -119,19 +115,6 @@ const askHref = waLink("Assalam o Alaikum, please share the plots and properties
   .intro {
     padding-top: 60px;
     padding-bottom: 50px;
-  }
-  .crumbs ol {
-    display: flex;
-    gap: 10px;
-    list-style: none;
-    font-size: 13px;
-    color: var(--mut);
-    margin-bottom: 26px;
-  }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 10px;
-    color: var(--gold);
   }
   h1 {
     font-weight: 800;

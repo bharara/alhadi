@@ -64,8 +64,13 @@ export const contact = {
     embed: 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s13010482810614473871',
     geo: { latitude: 31.4819636, longitude: 73.209233 },
   },
-  facebook: 'https://www.facebook.com/Bestbuildersdevelopers/',
-  instagram: 'https://www.instagram.com/best_builders_developers/',
+  social: {
+    Facebook: 'https://www.facebook.com/Bestbuildersdevelopers/',
+    Instagram: 'https://www.instagram.com/best_builders_developers/',
+    YouTube: 'https://www.youtube.com/@bestbuildersanddevelopers',
+    TikTok: 'https://www.tiktok.com/@bestbuildersanddeveloper',
+    LinkedIn: 'https://www.linkedin.com/company/best-builders-developers/',
+  },
   group: 'https://www.bestbuilders.pk/',
 } as const;
 

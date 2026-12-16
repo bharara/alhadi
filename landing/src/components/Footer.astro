@@ -55,8 +55,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <span>© {year} Best Builders &amp; Developers</span>
       <span class="credit">Made by <a href="https://exprtec.com/" target="_blank" rel="noopener">Exprtec</a></span>
       <span class="social">
-        <a href={contact.facebook} target="_blank" rel="noopener">Facebook</a>
-        <a href={contact.instagram} target="_blank" rel="noopener">Instagram</a>
+        {Object.entries(contact.social).map(([name, href]) => <a href={href} target="_blank" rel="noopener">{name}</a>)}
       </span>
     </div>
   </div>
@@ -137,7 +136,8 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   }
   .social {
     display: flex;
-    gap: 18px;
+    flex-wrap: wrap;
+    gap: 8px 18px;
   }
 
   @media (max-width: 900px) {

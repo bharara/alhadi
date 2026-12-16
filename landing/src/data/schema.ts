@@ -25,7 +25,7 @@ export function organization(site: URL, logo: string) {
     },
     geo: { '@type': 'GeoCoordinates', ...contact.maps.geo },
     hasMap: contact.maps.url,
-    sameAs: [contact.facebook, contact.instagram, contact.group],
+    sameAs: [contact.facebook, contact.instagram, contact.group, contact.maps.url],
     parentOrganization: { '@type': 'Organization', name: 'Best Builders', url: contact.group },
   };
 }

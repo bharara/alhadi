@@ -4,12 +4,10 @@ import homes from '../assets/sitara/homes.jpg';
 import { contact } from '../data/site';
 
 interface Props {
-  kicker?: string;
-  /** The main button: the about page on the home page, the office map on the about page. */
-  cta?: { href: string; label: string };
+  cta: { href: string; label: string };
 }
 
-const { kicker = 'About us', cta = { href: '/about/', label: 'More about us' } } = Astro.props;
+const { cta } = Astro.props;
 
 const points = [
   { title: 'Property dealing', text: 'Verified plots and homes, with file, transfer and payment-plan help from the first call to possession.' },
@@ -24,7 +22,7 @@ const points = [
       <Image src={homes} alt="Completed homes along a green avenue in Sitara Villas, Faisalabad" widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 45vw" />
     </div>
     <div class="text">
-      <span class="kicker">{kicker}</span>
+      <span class="kicker">About us</span>
       <h2 id="about-title">Faisalabad's<br /><span class="gold">property people.</span></h2>
       <p class="lede">
         Best Builders &amp; Developers is a property dealer and real estate developer in Faisalabad. We sell residential and commercial plots in our

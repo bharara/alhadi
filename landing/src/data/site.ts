@@ -56,11 +56,12 @@ export const contact = {
     postalCode: '38000',
     region: 'Punjab',
     country: 'Pakistan',
+    countryCode: 'PK',
   },
-  /** Our Google Business Profile listing, by its Maps CID: the pin, reviews and directions. */
+  /** Our Google Business Profile listing, by its Maps CID. */
   maps: {
     url: 'https://maps.google.com/?cid=13010482810614473871',
-    embed: 'https://maps.google.com/maps?cid=13010482810614473871&output=embed',
+    embed: 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s13010482810614473871',
     geo: { latitude: 31.4819636, longitude: 73.209233 },
   },
   facebook: 'https://www.facebook.com/Bestbuildersdevelopers/',
@@ -74,7 +75,8 @@ export const listingsApi: string = import.meta.env.PUBLIC_LISTINGS_API ?? 'https
 /** Meta Pixel (Events Manager dataset) for ad retargeting; public, it ships in every page. */
 export const metaPixelId = '2394147638003917';
 
-export const fullAddress = (a = contact.address) => `${a.street}, ${a.city}, ${a.postalCode}, ${a.region}, ${a.country}`;
+const { street, city, postalCode, region, country } = contact.address;
+export const officeAddress = [street, `${city}, ${postalCode}`, `${region}, ${country}`];
 
 export const waLink = (text: string) => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import { contact, fullAddress, projects } from '../data/site';
+import { contact, officeAddress, projects } from '../data/site';
 
 const year = new Date().getFullYear();
 const wa = `https://wa.me/${contact.whatsapp}`;
@@ -46,7 +46,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
           <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
           <li>
-            <address><a href={contact.maps.url} target="_blank" rel="noopener">{fullAddress()}</a></address>
+            <address><a href={contact.maps.url} target="_blank" rel="noopener">{officeAddress.join(', ')}</a></address>
           </li>
         </ul>
       </div>
@@ -115,7 +115,6 @@ const wa = `https://wa.me/${contact.whatsapp}`;
     margin-bottom: 10px;
   }
   address {
-    font-style: normal;
     line-height: 1.6;
   }
   li a:hover,

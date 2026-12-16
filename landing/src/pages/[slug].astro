@@ -10,9 +10,11 @@ import HeroVideo from '../components/HeroVideo.astro';
 import Footer from '../components/Footer.astro';
 import Listings from '../components/Listings.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Location from '../components/Location.astro';
 import logo from '../assets/logo.png';
 import { contact, enquiryOptions, projects, statusLabel, waLink, type Project } from '../data/site';
-import { projectGraph } from '../data/schema';
+import { projectGraph, type Crumb } from '../data/schema';
 
 export const getStaticPaths = (() => projects.map((project) => ({ params: { slug: project.slug }, props: { project } }))) satisfies GetStaticPaths;
 
@@ -27,7 +29,11 @@ const logoUrl = new URL((await getImage({ src: logo, width: 360, format: 'png' }
 const galleryUrls = await Promise.all(
   (p.gallery ?? []).map(async (g) => new URL((await getImage({ src: g.image, width: 1200, format: 'webp' })).src, site).href),
 );
-const jsonLd = projectGraph(p, site, logoUrl, new URL(og, site).href, galleryUrls);
+const crumbs: Crumb[] = [
+  { name: 'Home', href: '/' },
+  { name: p.fullName, href: `/${p.slug}/` },
+];
+const jsonLd = projectGraph(p, site, logoUrl, new URL(og, site).href, crumbs, galleryUrls);
 
 const others = projects.filter((x) => x.slug !== p.slug);
 const listing = p.kind === 'Commercial' ? 'Commercial plots for sale' : 'Plots for sale';
@@ -51,12 +57,7 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
     <div class="wrap">
       <Nav />
       <div class="copy">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li><a href="/">Home</a></li>
-            <li aria-current="page">{p.fullName}</li>
-          </ol>
-        </nav>
+        <Breadcrumbs crumbs={crumbs} />
         <span class="badge">{statusLabel[p.status]}</span>
         <h1>
           {p.title[0]}<br /><span class="gold">{p.title[1]}</span>
@@ -182,32 +183,19 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
       </div>
     </section>
 
-    <section class="sec" id="location" aria-labelledby="location-title">
-      <div class="wrap two loc">
-        <div>
-          <span class="kicker">Location</span>
-          <h2 id="location-title">Where is<br /><span class="gold">{p.name}?</span></h2>
-          <address>
-            <b>{p.fullName}</b><br />
-            {p.address.street}<br />
-            {p.address.area}, Punjab, Pakistan
-          </address>
-          <ul class="ticks">{p.locationNotes.map((n) => <li>{n}</li>)}</ul>
-          <div class="row">
-            <a class="btn btn-gold" href={directions} target="_blank" rel="noopener">Get directions</a>
-            <a class="btn btn-outline" href={visitHref} target="_blank" rel="noopener">Book a site visit</a>
-          </div>
-        </div>
-        <div class="map">
-          <iframe
-            src={mapEmbed}
-            title={`Map showing the location of ${p.fullName}, Faisalabad`}
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen></iframe>
-        </div>
-      </div>
-    </section>
+    <Location
+      id="location"
+      kicker="Location"
+      title={['Where is', `${p.name}?`]}
+      address={[p.fullName, p.address.street, `${p.address.area}, Punjab, Pakistan`]}
+      map={{ src: mapEmbed, title: `Map showing the location of ${p.fullName}, Faisalabad` }}
+      actions={[
+        { href: directions, label: 'Get directions' },
+        { href: visitHref, label: 'Book a site visit' },
+      ]}
+    >
+      <ul class="ticks">{p.locationNotes.map((n) => <li>{n}</li>)}</ul>
+    </Location>
 
     <section class="sec alt enquire" aria-label={`Get prices for ${p.fullName}`}>
       <div class="wrap">
@@ -303,22 +291,6 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
   }
   .watch:hover span {
     background: rgba(243, 220, 174, 0.15);
-  }
-  .crumbs ol {
-    display: flex;
-    gap: 10px;
-    list-style: none;
-    font-size: 13px;
-    color: var(--mut);
-    margin-bottom: 26px;
-  }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 10px;
-    color: var(--gold);
-  }
-  .crumbs a:hover {
-    color: var(--gold-2);
   }
   .badge {
     display: inline-block;
@@ -570,18 +542,6 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
     line-height: 1.6;
   }
 
-  .loc {
-    grid-template-columns: 1fr 1.3fr;
-    align-items: center;
-  }
-  address {
-    font-style: normal;
-    line-height: 1.7;
-    color: #cfc8bb;
-  }
-  address b {
-    color: var(--txt);
-  }
   .ticks {
     list-style: none;
     margin-top: 22px;
@@ -594,19 +554,6 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
     content: '✦';
     color: var(--gold);
     margin-right: 10px;
-  }
-  .map {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    background: var(--card);
-  }
-  .map iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    filter: grayscale(0.3) contrast(1.05);
   }
 
   .enquire h2 {
@@ -662,7 +609,6 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
     }
     .two,
     .plan,
-    .loc,
     .faqs {
       grid-template-columns: 1fr;
       gap: 40px;

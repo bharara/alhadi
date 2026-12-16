@@ -1,0 +1,38 @@
+---
+import type { Crumb } from '../data/schema';
+
+interface Props {
+  /** Home first, the current page last. */
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+const current = crumbs.at(-1)!;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+    <li aria-current="page">{current.name}</li>
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    list-style: none;
+    font-size: 13px;
+    color: var(--mut);
+    margin-bottom: 26px;
+  }
+  li + li::before {
+    content: '/';
+    margin-right: 10px;
+    color: var(--gold);
+  }
+  a:hover {
+    color: var(--gold-2);
+  }
+</style>

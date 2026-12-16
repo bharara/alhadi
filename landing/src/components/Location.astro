@@ -1,0 +1,97 @@
+---
+interface Props {
+  id: string;
+  kicker: string;
+  /** Heading split into the plain line and the gold line. */
+  title: [string, string];
+  /** Postal address lines; the first, the place's name, is bold. */
+  address: string[];
+  map: { src: string; title: string };
+  /** External links; the first is the gold button. */
+  actions: { href: string; label: string }[];
+  alt?: boolean;
+}
+
+const { id, kicker, title, address, map, actions, alt = false } = Astro.props;
+const [name, ...lines] = address;
+---
+
+<section class:list={['loc', { alt }]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap grid">
+    <div>
+      <span class="kicker">{kicker}</span>
+      <h2 id={`${id}-title`}>{title[0]}<br /><span class="gold">{title[1]}</span></h2>
+      <address>
+        <b>{name}</b>
+        {lines.map((line) => <><br />{line}</>)}
+      </address>
+      <slot />
+      <div class="row">
+        {actions.map((a, i) => <a class:list={['btn', i === 0 ? 'btn-gold' : 'btn-outline']} href={a.href} target="_blank" rel="noopener">{a.label}</a>)}
+      </div>
+    </div>
+    <div class="map">
+      <iframe src={map.src} title={map.title} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .loc {
+    padding: 120px 0;
+    border-top: 1px solid var(--line);
+  }
+  .alt {
+    background: var(--bg-2);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 80px;
+    align-items: center;
+  }
+  h2 {
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
+    margin: 14px 0 30px;
+  }
+  address {
+    line-height: 1.7;
+    color: #cfc8bb;
+  }
+  address b {
+    color: var(--txt);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .map {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--card);
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(0.3) contrast(1.05);
+  }
+
+  @media (max-width: 900px) {
+    .loc {
+      padding: 72px 0;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .row .btn {
+      flex: 1;
+    }
+  }
+</style>

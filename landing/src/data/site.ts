@@ -138,8 +138,6 @@ export interface ProjectVideo {
 export interface Project {
   slug: string;
   name: string;
-  /** Full official name, used in titles and schema. */
-  fullName: string;
   /** Title split for the big display headings: line one, then the gold line. */
   title: [string, string];
   status: ProjectStatus;
@@ -185,12 +183,11 @@ export const projects: Project[] = [
   {
     slug: 'sitara-villas',
     name: 'Sitara Villas',
-    fullName: 'Sitara Villas Best Block',
     title: ['Sitara', 'Villas'],
     status: 'selling',
     kind: 'Residential',
     summary:
-      'A gated block of 1, 2 and 4 Kanal plots on Canal Expressway, with up to 100 ft wide roads, green belts and parks. Developed with Sitara Group.',
+      'A gated community of 1, 2 and 4 Kanal plots on Canal Expressway, with up to 100 ft wide roads, green belts and parks. Developed with Sitara Group.',
     image: sitaraGate,
     imageAlt: 'The stone pillar entrance gate of Sitara Villas on Canal Expressway, Faisalabad',
     specs: [
@@ -201,35 +198,35 @@ export const projects: Project[] = [
     ],
     primaryCta: 'Get Prices',
 
-    seoTitle: 'Sitara Villas Best Block Faisalabad | 1, 2 & 4 Kanal Plots on Canal Expressway',
+    seoTitle: 'Sitara Villas Faisalabad | 1, 2 & 4 Kanal Plots on Canal Expressway',
     seoDescription:
-      'Buy 1 Kanal, 2 Kanal and 4 Kanal plots in Sitara Villas Best Block, Canal Expressway Faisalabad. See the master plan, the location map, plot sizes and FAQs. Call 0311-073-1111.',
+      'Buy 1 Kanal, 2 Kanal and 4 Kanal plots in Sitara Villas, Canal Expressway Faisalabad. See the master plan, the location map, plot sizes and FAQs. Call 0311-073-1111.',
     tagline: 'Large residential plots behind one of Faisalabad’s best-known gates, on Canal Expressway.',
     overview: [
-      'Sitara Villas Best Block is a joint project of Best Builders & Developers and Sitara Group, on Canal Expressway in Faisalabad. It is planned for buyers who want a large plot: the block is laid out almost entirely in 1 Kanal, 2 Kanal and 4 Kanal-plus plots. That keeps density low and the streets quiet.',
-      'The block is entered through the Sitara Villas stone-pillar gate. Inside, a 70 ft main road links the residential lanes, which are 50 ft wide. Parks and green belts are spread through the plan rather than kept in one corner, so most plots are a short walk from open space.',
-      'Best Builders keeps a site office inside the block. Our advisors can show you available plots on the ground, explain the file and transfer process, and connect you with Best Builders Interiors when you are ready to build.',
+      'Sitara Villas is a joint project of Best Builders & Developers and Sitara Group, on Canal Expressway in Faisalabad. It is planned for buyers who want a large plot: the project is laid out almost entirely in 1 Kanal, 2 Kanal and 4 Kanal-plus plots. That keeps density low and the streets quiet.',
+      'Sitara Villas is entered through its stone-pillar gate. Inside, a 70 ft main road links the residential lanes, which are 50 ft wide. Parks and green belts are spread through the plan rather than kept in one corner, so most plots are a short walk from open space.',
+      'Best Builders keeps a site office inside Sitara Villas. Our advisors can show you available plots on the ground, explain the file and transfer process, and connect you with Best Builders Interiors when you are ready to build.',
     ],
-    address: { street: 'Sitara Villas, Canal Expressway', area: 'Faisalabad' },
+    address: { street: 'Canal Expressway', area: 'Faisalabad' },
     mapQuery: 'Sitara Villas, Canal Expressway, Faisalabad',
     sitePhones: ['0311-073-1111', '0322-798-4444'],
     plots: [
-      { size: '1 Kanal', type: 'Residential', note: 'The most common plot in the block, on 50 ft roads' },
+      { size: '1 Kanal', type: 'Residential', note: 'The most common plot in Sitara Villas, on 50 ft roads' },
       { size: '2 Kanal', type: 'Residential', note: 'Wide frontages for large family homes' },
       { size: '4 Kanal & above', type: 'Residential', note: 'Estate-size plots for villas with grounds' },
       { size: 'Commercial', type: 'Commercial', note: 'Selected plots for everyday shops and services' },
     ],
     amenities: [
       { title: 'Signature gated entrance', text: 'The stone-pillar Sitara Villas gate on Canal Expressway.' },
-      { title: '70 ft main road', text: 'A wide main road through the block, with 50 ft residential streets.' },
+      { title: '70 ft main road', text: 'A wide main road through the project, with 50 ft residential streets.' },
       { title: 'Parks & green belts', text: 'Several parks set into the plan, close to most plots.' },
       { title: 'Low-density planning', text: 'Mostly Kanal-and-above plots, so there are fewer homes per street.' },
-      { title: 'Commercial plots', text: 'Day-to-day shopping planned inside the block.' },
+      { title: 'Commercial plots', text: 'Day-to-day shopping planned inside the project.' },
       { title: 'On-site sales office', text: 'The Best Builders office inside Sitara Villas for site visits.' },
     ],
     plan: {
       image: planSitara,
-      alt: 'Sitara Villas Best Block master plan showing parks, 1 Kanal, 2 Kanal, 4 Kanal and commercial plots',
+      alt: 'Sitara Villas master plan showing parks, 1 Kanal, 2 Kanal, 4 Kanal and commercial plots',
       full: '/plans/sitara-villas-master-plan.jpg',
       pdf: '/plans/sitara-villas-master-plan.pdf',
       legend: [
@@ -247,16 +244,16 @@ export const projects: Project[] = [
     ],
     faqs: [
       {
-        q: 'Where is Sitara Villas Best Block located?',
-        a: 'Sitara Villas Best Block is on Canal Expressway in Faisalabad, behind the Sitara Villas gate. The map on this page shows the exact location, and our team can send a pin on WhatsApp.',
+        q: 'Where is Sitara Villas located?',
+        a: 'Sitara Villas is on Canal Expressway in Faisalabad, entered through its stone-pillar gate. The map on this page shows the exact location, and our team can send a pin on WhatsApp.',
       },
       {
-        q: 'What plot sizes are available in Sitara Villas Best Block?',
-        a: 'The block has 1 Kanal, 2 Kanal and 4 Kanal-plus residential plots, as well as a few commercial plots. Availability changes daily, so call 0311-073-1111 or message us on WhatsApp for the current list.',
+        q: 'What plot sizes are available in Sitara Villas?',
+        a: 'Sitara Villas has 1 Kanal, 2 Kanal and 4 Kanal-plus residential plots, as well as a few commercial plots. Availability changes daily, so call 0311-073-1111 or message us on WhatsApp for the current list.',
       },
       {
-        q: 'Who is developing Sitara Villas Best Block?',
-        a: 'Best Block is a project by Best Builders & Developers together with Sitara Group, the developer of Sitara Villas.',
+        q: 'Who is developing Sitara Villas?',
+        a: 'Sitara Villas is a project by Best Builders & Developers together with Sitara Group.',
       },
       {
         q: 'What is the price of a 1 Kanal plot in Sitara Villas?',
@@ -294,7 +291,6 @@ export const projects: Project[] = [
   {
     slug: 'abdullah-gardens',
     name: 'Abdullah Gardens',
-    fullName: 'Abdullah Gardens',
     title: ['Abdullah', 'Gardens'],
     status: 'selling',
     kind: 'Residential & Commercial',
@@ -319,7 +315,7 @@ export const projects: Project[] = [
       'The plan suits a wide range of buyers. There are 5–12 Marla plots for a first home, 13–20 Marla plots for growing families, and 1.5–7 Kanal plots for large villas. Commercial plots sit along the main roads and around the commercial centre.',
       'Green space is the community’s strongest point. The master plan has fourteen numbered parks, a tennis court and several neighbourhood mosques, including Masjid Siraj, Masjid Zeenat and Masjid Abu Ubaida. It also has its own commercial centre and a WASA facility. The Ayesha Block sits at the Canal Road end, by the main entrance gate, and the Green Enclave Block adds contemporary homes around its own landscaped park.',
     ],
-    address: { street: 'Main Canal Road, Abdullah Gardens, Kalma Chowk', area: 'Faisalabad' },
+    address: { street: 'Main Canal Road, Kalma Chowk', area: 'Faisalabad' },
     mapQuery: 'Abdullah Gardens, Canal Road, Faisalabad',
     sitePhones: ['0311-073-1111', '0323-602-9026'],
     plots: [
@@ -393,7 +389,6 @@ export const projects: Project[] = [
   {
     slug: 'city-walk',
     name: 'City Walk',
-    fullName: 'City Walk',
     title: ['City', 'Walk'],
     status: 'booking',
     kind: 'Commercial',
@@ -418,7 +413,7 @@ export const projects: Project[] = [
       'The layout has about 230 commercial plots. There are compact 15 ft × 40 ft shops of about 2.2 Marla, 30 ft-wide units of about 5 Marla, and corner and end plots with extra frontage. Two large plaza sites sit nearest Canal Road.',
       'City Walk is designed to bring people back. It has a sports complex and a park at its heart, a mosque, and dedicated parking strips along the main rows. That suits retail, food, clinics, showrooms and offices that depend on regular visitors.',
     ],
-    address: { street: 'City Walk, Canal Road', area: 'Faisalabad' },
+    address: { street: 'Canal Road', area: 'Faisalabad' },
     mapQuery: 'City Walk, Canal Road, Faisalabad',
     sitePhones: ['0311-073-1111'],
     plots: [
@@ -503,7 +498,7 @@ export const projects: Project[] = [
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
 
 /** Projects offered in the lead form. */
-export const enquiryOptions: string[] = [...projects.map((p) => p.fullName), 'Not sure yet'];
+export const enquiryOptions: string[] = [...projects.map((p) => p.name), 'Not sure yet'];
 
 export interface GroupCompany {
   name: string;

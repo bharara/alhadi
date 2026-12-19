@@ -31,7 +31,7 @@ const galleryUrls = await Promise.all(
 );
 const crumbs: Crumb[] = [
   { name: 'Home', href: '/' },
-  { name: p.fullName, href: `/${p.slug}/` },
+  { name: p.name, href: `/${p.slug}/` },
 ];
 const jsonLd = projectGraph(p, site, logoUrl, new URL(og, site).href, crumbs, galleryUrls);
 
@@ -39,9 +39,9 @@ const others = projects.filter((x) => x.slug !== p.slug);
 const listing = p.kind === 'Commercial' ? 'Commercial plots for sale' : 'Plots for sale';
 const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(p.mapQuery)}&z=14&output=embed`;
 const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.mapQuery)}`;
-const pricesHref = waLink(`Assalam o Alaikum, I'm interested in ${p.fullName}. Please share today's prices and available plots.`);
-const visitHref = waLink(`Assalam o Alaikum, I'd like to book a site visit to ${p.fullName}.`);
-const planHref = waLink(`Assalam o Alaikum, please share the latest master plan and available plots for ${p.fullName}.`);
+const pricesHref = waLink(`Assalam o Alaikum, I'm interested in ${p.name}. Please share today's prices and available plots.`);
+const visitHref = waLink(`Assalam o Alaikum, I'd like to book a site visit to ${p.name}.`);
+const planHref = waLink(`Assalam o Alaikum, please share the latest master plan and available plots for ${p.name}.`);
 ---
 
 <Base
@@ -49,7 +49,7 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
   description={p.seoDescription}
   image={{ src: og, width: 1200, height: 630 }}
   jsonLd={jsonLd}
-  whatsappText={`Assalam o Alaikum, I'm interested in ${p.fullName}. Please share details.`}
+  whatsappText={`Assalam o Alaikum, I'm interested in ${p.name}. Please share details.`}
 >
   <header class="hero">
     <Image class="hero-bg" src={p.image} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
@@ -94,7 +94,7 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
       <div class="wrap two">
         <div>
           <span class="kicker">Overview</span>
-          <h2 id="overview-title">About<br /><span class="gold">{p.fullName}</span></h2>
+          <h2 id="overview-title">About<br /><span class="gold">{p.name}</span></h2>
           {p.overview.map((para) => <p class="lead">{para}</p>)}
         </div>
         <aside class="card" aria-label={`${p.name} contact`}>
@@ -114,7 +114,7 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
         p.gallery && (
           <div class="wrap gallery" id="gallery">
             <h2 class="sub">{p.name} photo gallery</h2>
-            <Gallery items={p.gallery} title={`${p.fullName} photo gallery`} />
+            <Gallery items={p.gallery} title={`${p.name} photo gallery`} />
           </div>
         )
       }
@@ -150,7 +150,7 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
           <span class="kicker">Master plan</span>
           <h2 id="plan-title">{p.name}<br /><span class="gold">master plan</span></h2>
           <p class="lead">
-            The official {p.fullName} layout plan, with plot numbers, road widths and plot categories. Open the full-size map
+            The official {p.name} layout plan, with plot numbers, road widths and plot categories. Open the full-size map
             to zoom in on a block, or ask us which plots are available right now.
           </p>
           <ul class="legend">
@@ -187,8 +187,8 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
       id="location"
       kicker="Location"
       title={['Where is', `${p.name}?`]}
-      address={[p.fullName, p.address.street, `${p.address.area}, Punjab, Pakistan`]}
-      map={{ src: mapEmbed, title: `Map showing the location of ${p.fullName}, Faisalabad` }}
+      address={[p.name, p.address.street, `${p.address.area}, Punjab, Pakistan`]}
+      map={{ src: mapEmbed, title: `Map showing the location of ${p.name}, Faisalabad` }}
       actions={[
         { href: directions, label: 'Get directions' },
         { href: visitHref, label: 'Book a site visit' },
@@ -197,13 +197,13 @@ const planHref = waLink(`Assalam o Alaikum, please share the latest master plan 
       <ul class="ticks">{p.locationNotes.map((n) => <li>{n}</li>)}</ul>
     </Location>
 
-    <section class="sec alt enquire" aria-label={`Get prices for ${p.fullName}`}>
+    <section class="sec alt enquire" aria-label={`Get prices for ${p.name}`}>
       <div class="wrap">
         <span class="kicker">Today's prices</span>
         <h2>Get {p.name}<br /><span class="gold">prices today</span></h2>
       </div>
       <div class="form-wrap">
-        <LeadForm options={enquiryOptions} selected={p.fullName} inline />
+        <LeadForm options={enquiryOptions} selected={p.name} inline />
       </div>
     </section>
 

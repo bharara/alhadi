@@ -19,7 +19,7 @@ export function autoTitle(row: { size: string; type: InventoryType; block: strin
 
 /** Projects with a page on bestbuilderdeveloper.com; landing/src/data/site.ts lists the same slugs. */
 export const WEBSITE_PROJECTS = [
-  { slug: "sitara-villas", name: "Sitara Villas Best Block", town: "sitara villas" },
+  { slug: "sitara-villas", name: "Sitara Villas", town: "sitara villas" },
   { slug: "abdullah-gardens", name: "Abdullah Gardens", town: "abdullah gardens" },
   { slug: "city-walk", name: "City Walk", town: "city walk" },
 ] as const;

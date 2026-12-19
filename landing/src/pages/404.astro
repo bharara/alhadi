@@ -11,7 +11,7 @@ import { projects } from '../data/site';
     <span class="kicker">404</span>
     <h1>Page not<br /><span class="gold">found.</span></h1>
     <p>Try one of our projects instead:</p>
-    <ul>{projects.map((p) => <li><a class="btn btn-outline" href={`/${p.slug}/`}>{p.fullName}</a></li>)}</ul>
+    <ul>{projects.map((p) => <li><a class="btn btn-outline" href={`/${p.slug}/`}>{p.name}</a></li>)}</ul>
   </main>
   <Footer />
 </Base>

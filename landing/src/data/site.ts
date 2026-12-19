@@ -207,7 +207,7 @@ export const projects: Project[] = [
       'Sitara Villas is entered through its stone-pillar gate. Inside, a 70 ft main road links the residential lanes, which are 50 ft wide. Parks and green belts are spread through the plan rather than kept in one corner, so most plots are a short walk from open space.',
       'Best Builders keeps a site office inside Sitara Villas. Our advisors can show you available plots on the ground, explain the file and transfer process, and connect you with Best Builders Interiors when you are ready to build.',
     ],
-    address: { street: 'Sitara Villas, Canal Expressway', area: 'Faisalabad' },
+    address: { street: 'Canal Expressway', area: 'Faisalabad' },
     mapQuery: 'Sitara Villas, Canal Expressway, Faisalabad',
     sitePhones: ['0311-073-1111', '0322-798-4444'],
     plots: [
@@ -315,7 +315,7 @@ export const projects: Project[] = [
       'The plan suits a wide range of buyers. There are 5–12 Marla plots for a first home, 13–20 Marla plots for growing families, and 1.5–7 Kanal plots for large villas. Commercial plots sit along the main roads and around the commercial centre.',
       'Green space is the community’s strongest point. The master plan has fourteen numbered parks, a tennis court and several neighbourhood mosques, including Masjid Siraj, Masjid Zeenat and Masjid Abu Ubaida. It also has its own commercial centre and a WASA facility. The Ayesha Block sits at the Canal Road end, by the main entrance gate, and the Green Enclave Block adds contemporary homes around its own landscaped park.',
     ],
-    address: { street: 'Main Canal Road, Abdullah Gardens, Kalma Chowk', area: 'Faisalabad' },
+    address: { street: 'Main Canal Road, Kalma Chowk', area: 'Faisalabad' },
     mapQuery: 'Abdullah Gardens, Canal Road, Faisalabad',
     sitePhones: ['0311-073-1111', '0323-602-9026'],
     plots: [
@@ -413,7 +413,7 @@ export const projects: Project[] = [
       'The layout has about 230 commercial plots. There are compact 15 ft × 40 ft shops of about 2.2 Marla, 30 ft-wide units of about 5 Marla, and corner and end plots with extra frontage. Two large plaza sites sit nearest Canal Road.',
       'City Walk is designed to bring people back. It has a sports complex and a park at its heart, a mosque, and dedicated parking strips along the main rows. That suits retail, food, clinics, showrooms and offices that depend on regular visitors.',
     ],
-    address: { street: 'City Walk, Canal Road', area: 'Faisalabad' },
+    address: { street: 'Canal Road', area: 'Faisalabad' },
     mapQuery: 'City Walk, Canal Road, Faisalabad',
     sitePhones: ['0311-073-1111'],
     plots: [

@@ -67,7 +67,7 @@ const jsonLd = {
         description: l.price ?? 'Call for price',
         seller: { '@id': orgId(site) },
       },
-      ...(project && { contentLocation: { '@type': 'Place', name: `${project.fullName}, Faisalabad`, url: new URL(`/${project.slug}/`, site).href } }),
+      ...(project && { contentLocation: { '@type': 'Place', name: `${project.name}, Faisalabad`, url: new URL(`/${project.slug}/`, site).href } }),
     },
     breadcrumbList(crumbs, site),
   ],
@@ -175,7 +175,7 @@ const jsonLd = {
             )
           }
         </div>
-        {project && <a class="proj" href={`/${project.slug}/`}>About {project.fullName} →</a>}
+        {project && <a class="proj" href={`/${project.slug}/`}>About {project.name} →</a>}
       </aside>
     </section>
 
@@ -190,7 +190,7 @@ const jsonLd = {
             </h2>
           </div>
           <div class="form-wrap">
-            <LeadForm options={enquiryOptions} selected={project?.fullName} inline />
+            <LeadForm options={enquiryOptions} selected={project?.name} inline />
           </div>
         </section>
       )

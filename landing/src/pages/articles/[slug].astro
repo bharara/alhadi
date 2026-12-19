@@ -58,7 +58,7 @@ const jsonLd = {
       wordCount: a.words,
       timeRequired: `PT${readingMinutes(a)}M`,
       ...(a.tags.length && { keywords: a.tags.join(', ') }),
-      ...(project && { about: { '@type': 'Place', name: `${project.fullName}, Faisalabad`, url: new URL(`/${project.slug}/`, site).href } }),
+      ...(project && { about: { '@type': 'Place', name: `${project.name}, Faisalabad`, url: new URL(`/${project.slug}/`, site).href } }),
       isPartOf: { '@type': 'Blog', '@id': new URL('/articles/#blog', site).href },
     },
     breadcrumbList(crumbs, site),
@@ -112,7 +112,7 @@ const jsonLd = {
             <a class="btn btn-gold" href={askHref} target="_blank" rel="noopener">Ask on WhatsApp</a>
             <a class="btn btn-outline" href={`tel:${contact.phoneTel}`}>Call {contact.phoneDisplay}</a>
           </div>
-          {project && <a class="proj" href={`/${project.slug}/`}>Explore {project.fullName} →</a>}
+          {project && <a class="proj" href={`/${project.slug}/`}>Explore {project.name} →</a>}
         </aside>
       </div>
     </article>

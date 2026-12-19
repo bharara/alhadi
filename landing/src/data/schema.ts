@@ -59,7 +59,7 @@ export function homeGraph(site: URL, logo: string) {
         itemListElement: projects.map((p, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          name: p.fullName,
+          name: p.name,
           url: new URL(`/${p.slug}/`, site).href,
         })),
       },
@@ -112,7 +112,7 @@ export function projectGraph(p: Project, site: URL, logo: string, image: string,
       {
         '@type': 'Place',
         '@id': `${url}#place`,
-        name: `${p.fullName}, Faisalabad`,
+        name: `${p.name}, Faisalabad`,
         description: p.summary,
         url,
         image: [image, ...gallery, new URL(p.plan.full, site).href],

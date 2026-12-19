@@ -15,7 +15,7 @@ const { project: p, sizes } = Astro.props;
   <Image src={p.image} alt={p.imageAlt} widths={[480, 800]} sizes={sizes} />
   <div class="t">
     <span class="kicker">{statusLabel[p.status]} · {p.specs[0]?.value}</span>
-    <h3>{p.fullName}</h3>
+    <h3>{p.name}</h3>
     <p>{p.summary}</p>
   </div>
 </a>

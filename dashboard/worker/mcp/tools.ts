@@ -136,7 +136,7 @@ const articleTools: Tool[] = [
     name: "create_article",
     title: "Create an article",
     access: "write",
-    description: `Adds an article. It is a draft unless publish is true; drafts can be reviewed and published from Dashboard → Articles (dashboard_url). The body is HTML using only ${Object.keys(ALLOWED).join(", ")}; anything else is stripped. Images can go in the body as <img src alt> and as the cover: give public https:// addresses (or small data:image/ URLs) and they are copied to the site. Local file paths and private links don't work; if any image can't be copied, nothing is saved and the error names it. For images you only have as files, leave them out and tell the user to add them in the dashboard. A published article appears on the site after the automatic rebuild, a few minutes later.`,
+    description: `Adds an article. It is a draft unless publish is true; drafts can be reviewed and published from Dashboard → Articles (dashboard_url). The body is HTML using only ${Object.keys(ALLOWED).join(", ")}; anything else is stripped. Images (<img src alt>, and the cover) need public https:// addresses or small data:image/ URLs, and are copied to the site. If you only have an image as a file, leave it out and tell the user to add it in the dashboard. A published article appears on the site after the automatic rebuild, a few minutes later.`,
     input: z.object({
       title: z.string().trim().min(1).max(200),
       body_html: z.string().max(300_000),
@@ -150,8 +150,8 @@ const articleTools: Tool[] = [
       author_name: z.string().max(120).optional().describe("Byline; omit to credit Best Builders & Developers"),
       publish: z.boolean().default(false),
     }),
-    run: async ({ env, caller }, { cover_image_url, ...input }) => {
-      const article = await createArticle(env, caller.id, { ...input, cover_image: cover_image_url });
+    run: async ({ env, caller }, input) => {
+      const article = await createArticle(env, caller.id, input);
       return { ...article, dashboard_url: `${env.APP_URL.replace(/\/$/, "")}/articles/${article.id}` };
     },
   }),

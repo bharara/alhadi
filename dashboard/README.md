@@ -30,7 +30,7 @@ A change to a published property (or to a field it shows, or the website setting
 
 ## Articles
 
-Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`). Members write drafts; only admins publish or change published articles. Images go to R2 under `articles/<id>/` and are deleted with the article. Images pasted from elsewhere are copied there on save (`worker/media/import.ts`, resized by the Images binding); if one can't be copied, the save fails and names it.
+Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`). Members write drafts; only admins publish or change published articles. Images go to R2 under `articles/<id>/` and are deleted with the article. Images pasted from elsewhere are copied there on save (`worker/articles/images.ts`, resized by the Images binding); if one can't be copied, the save fails and names it.
 
 `worker/articles/sanitize.ts` is the only guard between the editor and the public site: the landing build renders `body_html` as-is.
 

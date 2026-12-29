@@ -10,6 +10,7 @@ import { requestSiteRebuild } from "../site-build";
 import { slugSchema } from "../slug";
 import { idParam, optionalText, requiredText, zJson, zParam } from "../validation";
 import { createArticle } from "./create";
+import { importArticleImages } from "./images";
 import { sanitizeArticleHtml } from "./sanitize";
 import { ARTICLE_STATUSES, articleFolder, assertCanEdit, loadArticleRow, searchArticles, toArticle } from "./store";
 
@@ -52,7 +53,7 @@ export const articleRoutes = new Hono<AuthedEnv>()
       if (await first(env.DB, "SELECT id FROM articles WHERE slug = ? AND id != ?", [body.slug, current.id])) throw new ApiError(409, "Another article already uses this web address");
       columns.slug = body.slug;
     }
-    if (body.body_html !== undefined) columns.body_html = await sanitizeArticleHtml(env, body.body_html, articleFolder(current.id));
+    if (body.body_html !== undefined) columns.body_html = await importArticleImages(env, await sanitizeArticleHtml(body.body_html), articleFolder(current.id));
     if (body.tags !== undefined) columns.tags = JSON.stringify([...new Set(body.tags)]);
     // Only a published article can be featured on the home page.
     if (body.featured !== undefined || body.status !== undefined) columns.featured = status === "published" && (body.featured ?? Boolean(current.featured)) ? 1 : 0;
@@ -67,7 +68,9 @@ export const articleRoutes = new Hono<AuthedEnv>()
     const entries = Object.entries(columns);
     if (entries.length) {
       const sets = entries.map(([k]) => `${k} = ?`).join(", ");
-      await stmt(env.DB, `UPDATE articles SET ${sets}, updated_at = ? WHERE id = ?`, [...entries.map(([, v]) => v), nowIso(), current.id]).run();
+      // Importing images takes seconds, so the status the permission check relied on may have changed.
+      const { meta } = await stmt(env.DB, `UPDATE articles SET ${sets}, updated_at = ? WHERE id = ? AND status = ?`, [...entries.map(([, v]) => v), nowIso(), current.id, current.status]).run();
+      if (!meta.changes) throw new ApiError(409, "Someone published, unpublished or deleted this article while you were saving. Reload it and try again.");
       if (current.status === "published" || status === "published") await requestSiteRebuild(env);
     }
     // A replaced cover is deleted unless the article body still shows it.

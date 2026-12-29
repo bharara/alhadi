@@ -1,5 +1,7 @@
 import type { Env } from "../env";
 
+export type PhotoSize = { width: number; height: number };
+
 // Each photo is two R2 objects under one key: the full image and its thumbnail.
 const files = (key: string) => ({ full: `${key}-1600.webp`, thumb: `${key}-600.webp` });
 
@@ -10,10 +12,17 @@ export function photoUrls(env: Env, key: string) {
   return { full: `${env.MEDIA_URL}/${full}`, thumb: `${env.MEDIA_URL}/${thumb}` };
 }
 
-export async function putPhoto(env: Env, key: string, full: ArrayBuffer, thumb: ArrayBuffer, customMetadata?: Record<string, string>): Promise<void> {
+export async function putPhoto(env: Env, key: string, full: ArrayBuffer, thumb: ArrayBuffer, size?: PhotoSize): Promise<void> {
+  const customMetadata = size && { width: String(size.width), height: String(size.height) };
   const meta = { httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" }, customMetadata };
   const names = files(key);
   await Promise.all([env.PHOTOS.put(names.full, full, meta), env.PHOTOS.put(names.thumb, thumb, meta)]);
+}
+
+/** The size putPhoto recorded, or null when there is no such photo. */
+export async function photoSize(env: Env, key: string): Promise<PhotoSize | null> {
+  const size = (await env.PHOTOS.head(files(key).full))?.customMetadata;
+  return size?.width && size.height ? { width: Number(size.width), height: Number(size.height) } : null;
 }
 
 export async function deletePhotos(env: Env, keys: string[]): Promise<void> {

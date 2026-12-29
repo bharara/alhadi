@@ -31,10 +31,8 @@ const DROPPED = new Set([
 
 const SAFE_HREF = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
 
-/** The only guard between the editor and the public site, which renders `body_html` as-is. */
-export async function sanitizeArticleHtml(html: string, mediaUrl: string, articleId: string): Promise<string> {
-  // Article images are deleted with their article, so only this article's own uploads may appear in it.
-  const imagePrefix = `${mediaUrl.replace(/\/$/, "")}/articles/${articleId}/`;
+/** The only guard on markup reaching the public site, which renders `body_html` as-is; importArticleImages then settles each image's src. */
+export async function sanitizeArticleHtml(html: string): Promise<string> {
   const rewriter = new HTMLRewriter()
     .on("*", {
       element(el: Element) {
@@ -51,7 +49,6 @@ export async function sanitizeArticleHtml(html: string, mediaUrl: string, articl
           else el.removeAttribute("target");
         }
         if (tag === "img") {
-          if (!(el.getAttribute("src") ?? "").startsWith(imagePrefix)) return void el.remove();
           for (const dim of ["width", "height"]) if (!/^\d{1,4}$/.test(el.getAttribute(dim) ?? "")) el.removeAttribute(dim);
           el.setAttribute("loading", "lazy");
           el.setAttribute("decoding", "async");

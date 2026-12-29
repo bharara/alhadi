@@ -136,12 +136,12 @@ const articleTools: Tool[] = [
     name: "create_article",
     title: "Create an article",
     access: "write",
-    description: `Adds an article. It is a draft unless publish is true; drafts can be reviewed and published from Dashboard → Articles (dashboard_url). The body is HTML using only ${Object.keys(ALLOWED)
-      .filter((tag) => tag !== "img")
-      .join(", ")}; anything else is stripped. Images are added afterwards in the dashboard. A published article appears on the site after the automatic rebuild, a few minutes later.`,
+    description: `Adds an article. It is a draft unless publish is true; drafts can be reviewed and published from Dashboard → Articles (dashboard_url). The body is HTML using only ${Object.keys(ALLOWED).join(", ")}; anything else is stripped. Images (<img src alt>, and the cover) need public https:// addresses or small data:image/ URLs, and are copied to the site. If you only have an image as a file, leave it out and tell the user to add it in the dashboard. A published article appears on the site after the automatic rebuild, a few minutes later.`,
     input: z.object({
       title: z.string().trim().min(1).max(200),
       body_html: z.string().max(300_000),
+      cover_image_url: z.string().max(300_000).optional().describe("Image for the top of the article, its card and link previews; landscape works best"),
+      cover_alt: z.string().max(200).optional().describe("What the cover shows, for screen readers and search"),
       excerpt: z.string().max(400).optional().describe("One or two sentences for cards and search results"),
       tags: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
       project_slug: z.enum(WEBSITE_PROJECT_SLUGS).optional().describe("Links the article to a project page"),

@@ -10,8 +10,8 @@ export function photoUrls(env: Env, key: string) {
   return { full: `${env.MEDIA_URL}/${full}`, thumb: `${env.MEDIA_URL}/${thumb}` };
 }
 
-export async function putPhoto(env: Env, key: string, full: ArrayBuffer, thumb: ArrayBuffer): Promise<void> {
-  const meta = { httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" } };
+export async function putPhoto(env: Env, key: string, full: ArrayBuffer, thumb: ArrayBuffer, customMetadata?: Record<string, string>): Promise<void> {
+  const meta = { httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" }, customMetadata };
   const names = files(key);
   await Promise.all([env.PHOTOS.put(names.full, full, meta), env.PHOTOS.put(names.thumb, thumb, meta)]);
 }

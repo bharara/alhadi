@@ -30,7 +30,7 @@ A change to a published property (or to a field it shows, or the website setting
 
 ## Articles
 
-Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`). Members write drafts; only admins publish or change published articles. Images go to R2 under `articles/<id>/` and are deleted with the article.
+Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`). Members write drafts; only admins publish or change published articles. Images go to R2 under `articles/<id>/` and are deleted with the article. Images pasted from elsewhere are copied there on save (`worker/media/import.ts`, resized by the Images binding); if one can't be copied, the save fails and names it.
 
 `worker/articles/sanitize.ts` is the only guard between the editor and the public site: the landing build renders `body_html` as-is.
 
@@ -40,7 +40,7 @@ Admins can connect an AI app such as Claude to the CRM: in claude.ai, add a cust
 
 **Tools** (`worker/mcp/tools.ts`):
 - Read: `describe_data`, `query_sql` (one read-only SELECT, at most 200 rows), `search_prospects`, `get_prospect`, `list_articles`, `get_article`.
-- Add: `add_prospect` (never changes an existing lead with the same phone) and `create_article` (a draft unless `publish` is true; the body is sanitised like the editor's).
+- Add: `add_prospect` (never changes an existing lead with the same phone) and `create_article` (a draft unless `publish` is true; the body is sanitised like the editor's, and body and cover images are copied from public addresses).
 - There are no update or delete tools on purpose.
 
 **Access:**

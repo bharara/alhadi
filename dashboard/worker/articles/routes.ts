@@ -52,7 +52,7 @@ export const articleRoutes = new Hono<AuthedEnv>()
       if (await first(env.DB, "SELECT id FROM articles WHERE slug = ? AND id != ?", [body.slug, current.id])) throw new ApiError(409, "Another article already uses this web address");
       columns.slug = body.slug;
     }
-    if (body.body_html !== undefined) columns.body_html = await sanitizeArticleHtml(body.body_html, env.MEDIA_URL, current.id);
+    if (body.body_html !== undefined) columns.body_html = await sanitizeArticleHtml(env, body.body_html, articleFolder(current.id));
     if (body.tags !== undefined) columns.tags = JSON.stringify([...new Set(body.tags)]);
     // Only a published article can be featured on the home page.
     if (body.featured !== undefined || body.status !== undefined) columns.featured = status === "published" && (body.featured ?? Boolean(current.featured)) ? 1 : 0;

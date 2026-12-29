@@ -1,9 +1,11 @@
-import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
+import type { D1Database, ImagesBinding, R2Bucket } from "@cloudflare/workers-types";
 
 export type Env = {
   DB: D1Database;
   /** Property photos; public at MEDIA_URL. */
   PHOTOS: R2Bucket;
+  /** Resizes images copied from other sites; uploads are resized in the browser. */
+  IMAGES: ImagesBinding;
   /** Caps analytics events per IP (wrangler.jsonc "ratelimits"). */
   COLLECT_LIMIT: { limit(options: { key: string }): Promise<{ success: boolean }> };
   APP_URL: string;

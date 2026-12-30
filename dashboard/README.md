@@ -39,20 +39,21 @@ Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`
 Dashboard → Social posts to our Facebook Page and Instagram account, now or at a set time, and shows their stats and comments (`worker/social/`, tables `social_*`). Members write drafts; only admins publish, reply to comments and connect accounts.
 
 **How it works:**
-- A cron runs every minute. It sends the posts that are due (`publish.ts`) and syncs one account whose turn it is (`sync.ts`); each account syncs every 30 minutes. Posts made outside the CRM are imported too.
+- A cron runs every minute. It sends the posts that are due (`publish.ts`) or, when none are, syncs one account whose turn it is (`sync.ts`), so each run stays within the free plan's limits. An account syncs every 30 minutes: its newest posts each time, older ones in turns. Posts made outside the CRM are imported too.
 - A post Meta never confirmed is marked "Check the account" and is not sent again by itself. If the next sync finds it live, it is linked and marked published.
 - Photos and videos sit in R2 under `social/`. Meta gets a JPEG copy, cropped for Instagram where needed. A nightly job deletes unused uploads, and everything but the thumbnails once a post is live.
+- To delete someone's comment for them (the privacy page promises it), delete it on Facebook or Instagram. The next time the post is read, our copy goes too.
 - Access tokens are encrypted with a key derived from `SESSION_SECRET`, so rotating it means connecting the accounts again.
 
 **Setting up the Meta app** (once, at developers.facebook.com). Our own Page and Instagram need no App Review, as long as whoever connects them has a role on the app.
 1. Create a Business app and add **Facebook Login for Business** and the Instagram Graph API.
 2. Under Facebook Login for Business → Settings, allow the redirect address `https://crm.bestbuilderdeveloper.com/api/crm/social/connect/callback`.
-3. Create a configuration with a **User access token** and the permissions in `PERMISSIONS` (`worker/social/meta.ts`), plus `business_management` if the Page belongs to a business portfolio.
+3. Create a configuration with a **User access token** and the permissions in `PERMISSIONS` (`worker/social/meta/signin.ts`), plus `business_management` if the Page belongs to a business portfolio.
 4. In App settings → Basic, set the privacy policy to `https://bestbuilderdeveloper.com/privacy/`, the terms to `/terms/` and the data deletion instructions to `/privacy/#delete`.
 5. Switch the app to **Live**. Until then, only people with a role on the app can see what it posts.
 6. Set the three `META_*` secrets, then click Connect in Dashboard → Social → Accounts, signed in as someone with full control of the Page. The Instagram account must be a Business or Creator account linked to that Page.
 
-The Graph API version is pinned in `meta.ts`. Meta retires each version about two years after its release.
+The Graph API version is pinned in `worker/social/meta/graph.ts`. Meta retires each version about two years after its release.
 
 ## MCP server (AI connectors)
 

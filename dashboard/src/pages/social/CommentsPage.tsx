@@ -34,7 +34,7 @@ export function CommentsPage() {
       <QueryView query={query}>
         {({ comments, total, limit, offset }) =>
           comments.length === 0 ? (
-            <EmptyState title={all ? "No comments yet" : "Nothing needs a reply"}>{!all && "New comments appear here within 30 minutes."}</EmptyState>
+            <EmptyState title={all ? "No comments yet" : "Nothing needs a reply"}>{!all && "New comments appear here within 30 minutes, or a few hours for older posts."}</EmptyState>
           ) : (
             <div className="flex flex-col gap-3">
               <ul className="divide-y divide-border rounded-lg border border-border bg-card">

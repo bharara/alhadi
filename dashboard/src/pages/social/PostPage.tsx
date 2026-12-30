@@ -12,7 +12,7 @@ import { Button } from "@/ui/button";
 import { Card, ConfirmDialog, PageHeader, Stat } from "@/ui/layout";
 import { CommentForm, CommentItem } from "./CommentThread";
 import { Composer, Preview } from "./Composer";
-import { AccountName, count, StatusBadge, Thumb, type Comment } from "./shared";
+import { AccountName, count, isSending, StatusBadge, Thumb, useReloadWhile, type Comment } from "./shared";
 
 const SocialChart = React.lazy(() => import("./SocialChart"));
 
@@ -37,7 +37,7 @@ export function NewPostPage() {
 export function PostPage() {
   const { postId = "" } = useParams();
   const query = useQuery(() => unwrap(crm.social.posts[":id"].$get({ param: { id: postId } })), postId);
-  return <QueryView query={query}>{(post) => (isUnsent(post.status) ? <Unsent key={`${post.id} ${post.status}`} post={post} reload={query.retry} /> : <Live post={post} reload={query.retry} />)}</QueryView>;
+  return <QueryView query={query}>{(post) => (isUnsent(post.status) && !isSending(post) ? <Unsent key={`${post.id} ${post.status}`} post={post} reload={query.retry} /> : <Live post={post} reload={query.retry} />)}</QueryView>;
 }
 
 function Unsent({ post, reload }: { post: PostDetail; reload: () => void }) {
@@ -88,20 +88,16 @@ function Unsent({ post, reload }: { post: PostDetail; reload: () => void }) {
           <Preview account={post.account} text={post.text} media={post.media} />
         </div>
       ) : (
-        <Composer accounts={[]} post={post} onSaved={reload} />
+        <Composer post={post} onSaved={reload} />
       )}
-      <ConfirmDialog open={deleting} title="Delete this post?" body="It hasn't gone out, so nothing changes on the account." confirmLabel="Delete" danger pending={remove.pending} onConfirm={() => void remove.run()} onClose={() => setDeleting(false)} />
+      <ConfirmDialog open={deleting} title="Delete this post?" body={post.status === "unconfirmed" ? "This deletes only our copy. If the post did go out, it stays on the account and is imported again." : "It hasn't gone out, so nothing changes on the account."} confirmLabel="Delete" danger pending={remove.pending} onConfirm={() => void remove.run()} onClose={() => setDeleting(false)} />
     </>
   );
 }
 
 function Live({ post, reload }: { post: PostDetail; reload: () => void }) {
-  const publishing = post.status === "publishing";
-  React.useEffect(() => {
-    if (!publishing) return;
-    const timer = setInterval(reload, 15_000);
-    return () => clearInterval(timer);
-  }, [publishing, reload]);
+  const sending = isSending(post);
+  useReloadWhile(sending, reload);
   const { metrics: m } = post;
   const history = post.history.filter((d) => d.views !== null).map((d) => ({ day: d.day, [post.account.platform]: d.views }));
   return (
@@ -113,7 +109,7 @@ function Live({ post, reload }: { post: PostDetail; reload: () => void }) {
             <AccountName account={post.account} /> <StatusBadge status={post.status} />
           </span>
         }
-        lede={publishing ? "Being sent now. A video can take Instagram a few minutes." : `Published ${formatWhen(post.published_at)}${post.created_by_username ? ` · written by ${post.created_by_username}` : ""}`}
+        lede={sending ? "Being sent now. A video can take Instagram a few minutes." : `Published ${formatWhen(post.published_at)}${post.created_by_username ? ` · written by ${post.created_by_username}` : ""}`}
         actions={
           post.url && (
             <a href={post.url} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm hover:bg-muted">
@@ -143,7 +139,7 @@ function Live({ post, reload }: { post: PostDetail; reload: () => void }) {
               </React.Suspense>
             </Card>
           )}
-          {!publishing && <Comments postId={post.id} />}
+          {!sending && <Comments postId={post.id} />}
         </div>
       </div>
     </>

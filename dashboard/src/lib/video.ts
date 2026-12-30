@@ -1,8 +1,6 @@
 import { crm, unwrap } from "@/lib/api";
 import { postImage, type SocialMedia } from "@/lib/images";
-import { MAX_VIDEO_BYTES, VIDEO_TYPES, type VideoType } from "@worker/social/rules";
-
-const isVideoType = (type: string): type is VideoType => type in VIDEO_TYPES;
+import { isVideoType, MAX_VIDEO_BYTES } from "@worker/social/rules";
 
 /** Sends a video in parts, with a still from it as the cover. `onProgress` gets 0 to 1. */
 export async function uploadVideo(file: File, onProgress: (done: number) => void): Promise<SocialMedia> {

@@ -1,8 +1,8 @@
-import { all, first, likeContains, parseJson } from "../db";
+import { all, first, likeContains, parseJson, type Db } from "../db";
 import type { Env, SessionUser } from "../env";
 import { ApiError } from "../http";
 import { WEBSITE_PROJECTS, type WebsiteProjectSlug } from "../inventory/fields";
-import { photoUrls } from "../media/storage";
+import { photoUrls, type StoredPhoto } from "../media/storage";
 import { textOf } from "./sanitize";
 
 export const ARTICLE_STATUSES = ["draft", "published"] as const;
@@ -42,6 +42,15 @@ const projectName = new Map<string, string>(WEBSITE_PROJECTS.map((p) => [p.slug,
 function coverOf(env: Env, row: ArticleRow) {
   if (!row.cover_key || !row.cover_width || !row.cover_height) return null;
   return { key: row.cover_key, ...photoUrls(env, row.cover_key), width: row.cover_width, height: row.cover_height, alt: row.cover_alt };
+}
+
+/** The covers of the newest articles. */
+export async function articleCovers(db: Db): Promise<{ id: string; title: string; cover: StoredPhoto }[]> {
+  const rows = await all<StoredPhoto & { id: string; title: string }>(
+    db,
+    "SELECT id, title, cover_key AS key, cover_width AS width, cover_height AS height FROM articles WHERE cover_key IS NOT NULL ORDER BY created_at DESC LIMIT 200",
+  );
+  return rows.map(({ id, title, ...cover }) => ({ id, title, cover }));
 }
 
 const SUMMARY_MAX = 160;

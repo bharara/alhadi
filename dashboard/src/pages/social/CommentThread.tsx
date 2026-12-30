@@ -41,8 +41,8 @@ export function CommentForm({ postId, replyTo, placeholder, autoFocus, onSent, o
 export function CommentItem({ comment, nested, onChange }: { comment: Comment; nested?: boolean; onChange: () => void }) {
   const isAdmin = useSession().user.role === "admin";
   const [replying, setReplying] = React.useState(false);
-  const mark = useAction(async (handled: boolean) => {
-    await unwrap(crm.social.comments[":id"].$patch({ param: { id: comment.id }, json: { handled } }));
+  const markDone = useAction(async () => {
+    await unwrap(crm.social.comments[":id"].done.$post({ param: { id: comment.id } }));
     onChange();
   });
   return (
@@ -68,7 +68,7 @@ export function CommentItem({ comment, nested, onChange }: { comment: Comment; n
             </Button>
           )}
           {comment.needs_reply && (
-            <Button variant="ghost" size="sm" pending={mark.pending} onClick={() => void mark.run(true)}>
+            <Button variant="ghost" size="sm" pending={markDone.pending} onClick={() => void markDone.run()}>
               <Check className="h-3.5 w-3.5" /> Mark done
             </Button>
           )}

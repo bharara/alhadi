@@ -1,8 +1,8 @@
 import type { Element, HTMLRewriter as Rewriter } from "@cloudflare/workers-types";
 import type { Env } from "../env";
 import { ApiError } from "../http";
-import { findImported, importImage, type ImportedImage } from "../media/import";
-import { photoUrls } from "../media/storage";
+import { findImported, importImage } from "../media/import";
+import { photoUrls, type StoredPhoto } from "../media/storage";
 
 declare const HTMLRewriter: typeof Rewriter;
 
@@ -25,7 +25,7 @@ export async function importArticleImages(env: Env, html: string, folder: string
   });
   if (!outside.size) return html;
 
-  const copies = new Map<string, ImportedImage>();
+  const copies = new Map<string, StoredPhoto>();
   await Promise.all(
     [...outside.keys()].map(async (src) => {
       const copy = await findImported(env, folder, src);

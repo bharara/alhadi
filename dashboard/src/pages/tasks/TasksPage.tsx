@@ -1,10 +1,10 @@
 import React from "react";
-import { Link, useBlocker } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ExternalLink, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { crm, fetchUsers, unwrap, type Prospect, type Touch } from "@/lib/api";
 import { formatWhen, fromLocalInput, toLocalInput } from "@/lib/format";
-import { QueryView, Spinner, useAction, useQuery, useSearchState } from "@/lib/hooks";
+import { QueryView, Spinner, useAction, useLeaveWarning, useQuery, useSearchState } from "@/lib/hooks";
 import type { ProspectStatus, TouchKind } from "@worker/prospects/fields";
 import { callStatusLabel, STATUS_LABELS, STATUS_OPTIONS, STATUS_TONES, TOUCH_KIND_LABELS } from "@/lib/labels";
 import { TouchDialog } from "@/touches/TouchDialog";
@@ -38,25 +38,7 @@ export function TasksPage() {
   );
   const tags = useQuery(() => unwrap(crm.prospects.tags.$get()));
 
-  React.useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (!dirty.current) return;
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
-
-  // In-app navigation away from Tasks (sidebar, back button) asks too.
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty.current && currentLocation.pathname !== nextLocation.pathname);
-  React.useEffect(() => {
-    if (blocker.state !== "blocked") return;
-    if (window.confirm(LEAVE_MESSAGE)) {
-      dirty.current = false;
-      blocker.proceed();
-    } else blocker.reset();
-  }, [blocker]);
+  useLeaveWarning(() => dirty.current, LEAVE_MESSAGE);
 
   /** Runs `go` unless there are unsaved notes the user wants to keep. */
   const guard = (go: () => void) => {

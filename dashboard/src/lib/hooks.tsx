@@ -1,5 +1,5 @@
 import React from "react";
-import { useSearchParams } from "react-router-dom";
+import { useBlocker, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/ui/button";
 import { errorMessage, isSignedOut } from "./api";
@@ -85,6 +85,25 @@ export function useAction<A extends unknown[], R>(action: (...args: A) => Promis
     }
   }, []);
   return { run, pending };
+}
+
+/** Asks before unsaved work is lost, whether the person closes the tab or opens another page. */
+export function useLeaveWarning(isDirty: () => boolean, message: string): void {
+  const latest = React.useRef(isDirty);
+  latest.current = isDirty;
+  React.useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (latest.current()) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => latest.current() && currentLocation.pathname !== nextLocation.pathname);
+  React.useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    if (window.confirm(message)) blocker.proceed();
+    else blocker.reset();
+  }, [blocker, message]);
 }
 
 /** Reads and writes URL search params as a plain object; empty values are dropped. */

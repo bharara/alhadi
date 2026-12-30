@@ -2,10 +2,14 @@
 import { z } from "zod";
 import { addComment, listComments } from "../social/comments";
 import { listAccounts } from "../social/accounts";
-import { copyFromLibrary, createUploadLink, importMedia, mediaKey, propertyPhotoKeys, UPLOAD_TYPES } from "../social/media";
-import { createPosts, listPosts, loadPost, POST_VIEWS, SEND_MODES, updatePost, type PostView } from "../social/posts";
-import { MAX_MEDIA } from "../social/rules";
+import { ApiError } from "../http";
+import { firstPhotos } from "../inventory/photos";
+import { copyPhotos } from "../social/library";
+import { mediaKey } from "../social/media";
+import { createPosts, listPosts, loadPost, postView, SEND_MODES, updatePost } from "../social/posts";
+import { MAX_COMMENT, MAX_MEDIA, MAX_TEXT } from "../social/rules";
 import { socialStats } from "../social/stats";
+import { createUploadLink, importMedia, UPLOAD_TYPES } from "../social/uploads";
 import { isoInstant } from "../validation";
 import type { Env } from "../env";
 import { defineTool, type Tool, type ToolContext } from "./registry";
@@ -45,7 +49,7 @@ export const socialTools: Tool[] = [
     title: "List social posts",
     access: "read",
     description: "Posts on the connected accounts, newest first, each with its latest views, reach, likes, comments, shares and saves. Includes posts made outside the CRM. view attention lists posts that failed or were never confirmed.",
-    input: z.object({ ...page, view: z.enum(Object.keys(POST_VIEWS) as [PostView, ...PostView[]]).optional(), account_id: id.optional(), search: z.string().max(200).optional() }),
+    input: z.object({ ...page, view: postView.optional(), account_id: id.optional(), search: z.string().max(200).optional() }),
     run: ({ env }, filters) => listPosts(env, filters),
   }),
   defineTool({
@@ -70,12 +74,14 @@ export const socialTools: Tool[] = [
     access: "write",
     openWorld: true,
     description:
-      "Writes one post for each account given: a draft, scheduled, or sent now. To word it differently per network, call it once per account. Instagram needs a photo or video, allows 2,200 characters and 30 hashtags, and crops photos to between 4:5 and 1.91:1; links in its captions don't work. property_id attaches that property's photos (find it with query_sql on inventory_items).",
-    input: z.object({ account_ids: z.array(id).min(1).max(20), text: z.string().max(65_000).default(""), media: media.default([]), property_id: id.optional(), ...when }),
+      `Writes one post for each account given: a draft, scheduled, or sent now. To word it differently per network, call it once per account. Instagram needs a photo or video, allows 2,200 characters and 30 hashtags, and crops photos to between 4:5 and 1.91:1; links in its captions don't work. property_id attaches that property's first ${MAX_MEDIA} photos, after any in media (find it with query_sql on inventory_items).`,
+    input: z.object({ account_ids: z.array(id).min(1).max(20), text: z.string().max(MAX_TEXT).default(""), media: media.default([]), property_id: id.optional(), ...when }),
     run: async (ctx, { account_ids, text, media, property_id, mode, scheduled_at }) => {
       const { env } = ctx;
-      const photos = property_id ? await copyFromLibrary(env, await propertyPhotoKeys(env, property_id)) : [];
-      const keys = [...(await resolve(env, media)), ...photos].slice(0, MAX_MEDIA);
+      const photos = property_id ? await firstPhotos(env.DB, property_id, MAX_MEDIA) : [];
+      if (property_id && !photos.length) throw new ApiError(422, "That property has no photos");
+      if (media.length + photos.length > MAX_MEDIA) throw new ApiError(422, `With the property's ${photos.length} photos that is ${media.length + photos.length} files, and a post takes up to ${MAX_MEDIA}`);
+      const keys = [...(await resolve(env, media)), ...(await copyPhotos(env, photos))];
       const posts = await createPosts(env, asUser(ctx), { account_ids, text, media: keys, send: { mode, scheduled_at } });
       return { posts: posts.map((post) => withDashboardUrl(env, post)) };
     },
@@ -84,9 +90,10 @@ export const socialTools: Tool[] = [
     name: "update_social_post",
     title: "Change an unsent social post",
     access: "write",
+    destructive: true,
     openWorld: true,
     description: "Changes a post that hasn't gone out: its text, files or time. mode draft takes a scheduled post off the schedule; now or schedule also retries a failed one. For an unconfirmed post, have the user check the account first, as it may already be live. Published posts can't be changed here.",
-    input: z.object({ id, text: z.string().max(65_000).optional(), media: media.optional(), ...when }),
+    input: z.object({ id, text: z.string().max(MAX_TEXT).optional(), media: media.optional(), ...when }),
     run: async (ctx, { id, text, media, mode, scheduled_at }) =>
       withDashboardUrl(ctx.env, await updatePost(ctx.env, asUser(ctx), id, { text, media: media && (await resolve(ctx.env, media)), send: { mode, scheduled_at } })),
   }),
@@ -113,7 +120,7 @@ export const socialTools: Tool[] = [
     access: "write",
     openWorld: true,
     description: "Publishes a comment on one of our live posts at once, as the account; with reply_to, a reply to that comment. Post only wording the user has approved.",
-    input: z.object({ post_id: id, reply_to: id.optional().describe("The id of a comment from list_social_comments"), text: z.string().trim().min(1).max(8_000) }),
+    input: z.object({ post_id: id, reply_to: id.optional().describe("The id of a comment from list_social_comments"), text: z.string().trim().min(1).max(MAX_COMMENT) }),
     run: ({ env }, input) => addComment(env, input),
   }),
 ];

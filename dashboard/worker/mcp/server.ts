@@ -18,7 +18,7 @@ function createServer(ctx: ToolContext) {
       title: tool.title,
       description: tool.description,
       inputSchema: { ...z.toJSONSchema(tool.input, { target: "draft-7", io: "input" }), type: "object" as const },
-      annotations: { title: tool.title, readOnlyHint: tool.access === "read", destructiveHint: false, idempotentHint: tool.access === "read", openWorldHint: Boolean(tool.openWorld) },
+      annotations: { title: tool.title, readOnlyHint: tool.access === "read", destructiveHint: Boolean(tool.destructive), idempotentHint: tool.access === "read", openWorldHint: Boolean(tool.openWorld) },
     })),
   }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {

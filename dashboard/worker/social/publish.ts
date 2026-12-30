@@ -3,21 +3,24 @@ import { all, nowIso, run, stmt } from "../db";
 import type { Env } from "../env";
 import { loadAccount, needsReconnecting, noteSignedOut, targetOf } from "./accounts";
 import { outgoingMedia, readMedia } from "./media";
-import { containerStatus, MetaError, prepareOnInstagram, publishContainer, publishToPage, type Sent, type Target } from "./meta";
+import { publishToPage, type Sent } from "./meta/facebook";
+import { MetaError, type Target } from "./meta/graph";
+import { containerStatus, prepareOnInstagram, publishContainer } from "./meta/instagram";
 import { POST_SELECT, type PostRow } from "./posts";
 
-const AT_ONCE = 5;
+// An album takes over ten calls to Meta, and the free plan allows 50 a run.
+const AT_ONCE = 3;
 // A cron run ends within 15 minutes, so a lease that ran out belongs to a run that died.
 const LEASE_MS = 15 * 60_000;
-// How long Instagram may take over a video before we give up on it.
+// How long getting a post ready may take, e.g. Instagram processing a video, before we give up on it.
 const PREPARING_MS = 60 * 60_000;
 // Meta needs a moment before a new post shows up with its link and picture.
 const SYNC_DELAY_MS = 2 * 60_000;
 
 const fromNow = (ms: number) => new Date(Date.now() + ms).toISOString();
 
-/** Sends the posts that are due. Each is claimed first, so overlapping runs never send one twice. */
-export async function publishDuePosts(env: Env): Promise<void> {
+/** Sends the posts that are due and answers how many there were. Each is claimed first, so overlapping runs never send one twice. */
+export async function publishDuePosts(env: Env): Promise<number> {
   const now = nowIso();
   const due = await all<PostRow>(
     env.DB,
@@ -30,38 +33,60 @@ export async function publishDuePosts(env: Env): Promise<void> {
       "UPDATE social_posts SET status = 'publishing', started_at = COALESCE(started_at, ?1), lease_until = ?2, updated_at = ?1 WHERE id = ?3 AND status = ?4 AND lease_until IS ?5",
       [now, fromNow(LEASE_MS), post.id, post.status, post.lease_until],
     );
-    if (claimed) await publish(env, { ...post, started_at: post.started_at ?? now }, post.status === "publishing");
+    if (claimed) await publish(env, { ...post, started_at: post.started_at ?? now });
+  }
+  return due.length;
+}
+
+async function publish(env: Env, post: PostRow): Promise<void> {
+  let attempted = false;
+  const beforeSending = async () => {
+    await run(env.DB, "UPDATE social_posts SET attempted_at = COALESCE(attempted_at, ?) WHERE id = ?", [nowIso(), post.id]);
+    attempted = true;
+  };
+  try {
+    const account = await targetOf(env, await loadAccount(env.DB, post.account_id));
+    if (post.platform === "instagram") await publishInstagram(env, account, post, beforeSending);
+    else await publishFacebook(env, account, post, beforeSending);
+  } catch (error) {
+    await noteSignedOut(env, post.account_id, error);
+    if (!(error instanceof MetaError)) console.error("[social] publishing failed", post.id, error);
+    const refused = error instanceof MetaError && error.kind !== "unclear";
+    const reason = !(error instanceof MetaError) ? "Something went wrong" : error.kind === "signed_out" ? needsReconnecting(post.account_name) : error.message;
+    // An earlier attempt may have gone through whatever this one was told.
+    if (post.attempted_at || (attempted && !refused)) await settle(env, post, "unconfirmed", `${reason}. The post may be live, so check the account before trying again`);
+    else await settle(env, post, "failed", refused ? reason : `${reason}. Nothing was posted`);
   }
 }
 
-async function publish(env: Env, post: PostRow, resumed: boolean): Promise<void> {
-  try {
-    const account = await targetOf(env, await loadAccount(env.DB, post.account_id));
-    if (post.platform === "instagram") return await publishInstagram(env, account, post);
-    // Facebook has no way to ask whether an interrupted post went out.
-    if (resumed) return await settle(env, post, "unconfirmed", "Publishing was interrupted. Check the Page before trying again");
-    await markPublished(env, post, await publishToPage(account, post.text, await outgoingMedia(env, readMedia(post.media), "facebook")));
-  } catch (error) {
-    await noteSignedOut(env, post.account_id, error);
-    if (error instanceof MetaError && error.kind === "unclear") return settle(env, post, "unconfirmed", `${error.message}, so the post may be live. Check the account before trying again`);
-    if (!(error instanceof MetaError)) console.error("[social] publishing failed", post.id, error);
-    await settle(env, post, "failed", error instanceof MetaError ? (error.kind === "signed_out" ? needsReconnecting(post.account_name) : error.message) : "Something went wrong before the post was sent");
-  }
+const tookTooLong = (post: PostRow) => Date.now() - Date.parse(post.started_at!) > PREPARING_MS;
+
+async function publishFacebook(env: Env, page: Target, post: PostRow, beforeSending: () => Promise<void>): Promise<void> {
+  // Facebook has no way to ask whether an interrupted post went out.
+  if (post.attempted_at) throw new MetaError("unclear", "Publishing was interrupted");
+  if (tookTooLong(post)) throw new MetaError("refused", "Publishing kept being interrupted");
+  const media = await outgoingMedia(env, readMedia(post.media), "facebook");
+  await beforeSending();
+  await markPublished(env, post, await publishToPage(page, post.text, media));
 }
 
 /** Two steps, often a few runs apart: Instagram prepares the files, then the container is published. */
-async function publishInstagram(env: Env, account: Target, post: PostRow): Promise<void> {
+async function publishInstagram(env: Env, account: Target, post: PostRow, beforeSending: () => Promise<void>): Promise<void> {
+  const waited = tookTooLong(post);
   let container = post.container_id;
   if (!container) {
+    if (waited) throw new MetaError("refused", "Publishing kept being interrupted");
     container = await prepareOnInstagram(account, post.text, await outgoingMedia(env, readMedia(post.media), "instagram"));
     await run(env.DB, "UPDATE social_posts SET container_id = ? WHERE id = ?", [container, post.id]);
   }
-  const waited = Date.now() - Date.parse(post.started_at!) > PREPARING_MS;
   try {
     const { code, detail } = await containerStatus(account, container);
     // An earlier run published it without hearing back; the next sync finds its id and link.
     if (code === "PUBLISHED") return await markPublished(env, post, { external_id: null, url: null });
-    if (code === "FINISHED") return await markPublished(env, post, { external_id: await publishContainer(account, container), url: null });
+    if (code === "FINISHED") {
+      await beforeSending();
+      return await markPublished(env, post, { external_id: await publishContainer(account, container), url: null });
+    }
     if (code !== "IN_PROGRESS") throw new MetaError("refused", `Instagram couldn't process the file: ${detail}`);
     if (waited) throw new MetaError("refused", "Instagram was still processing the file after an hour");
   } catch (error) {

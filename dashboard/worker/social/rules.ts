@@ -3,35 +3,34 @@ export const PLATFORMS = ["facebook", "instagram"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 export const PLATFORM_LABELS: Record<Platform, string> = { facebook: "Facebook", instagram: "Instagram" };
 
-export const POST_STATUSES = ["draft", "scheduled", "publishing", "published", "failed", "unconfirmed"] as const;
-export type PostStatus = (typeof POST_STATUSES)[number];
-/** Statuses a post can still be edited, sent or deleted from. */
-export const UNSENT_STATUSES = ["draft", "scheduled", "failed", "unconfirmed"] as const satisfies readonly PostStatus[];
-export const isUnsent = (status: PostStatus) => (UNSENT_STATUSES as readonly PostStatus[]).includes(status);
+export type PostStatus = "draft" | "scheduled" | "publishing" | "published" | "failed" | "unconfirmed";
+/** Whether a post can still be edited, sent or deleted. */
+export const isUnsent = (status: PostStatus) => status !== "publishing" && status !== "published";
 
 export const MAX_MEDIA = 10;
 export const MAX_VIDEO_BYTES = 300 * 1024 * 1024;
 export const VIDEO_TYPES = { "video/mp4": "mp4", "video/quicktime": "mov" } as const;
 export type VideoType = keyof typeof VIDEO_TYPES;
+export const isVideoType = (type: string | null | undefined): type is VideoType => Boolean(type && type in VIDEO_TYPES);
 
 export const TEXT_LIMITS: Record<Platform, number> = { facebook: 63_206, instagram: 2_200 };
 export const COMMENT_LIMITS: Record<Platform, number> = { facebook: 8_000, instagram: 2_200 };
+// The most any network takes, for input that isn't tied to one yet.
+export const MAX_TEXT = Math.max(...Object.values(TEXT_LIMITS));
+export const MAX_COMMENT = Math.max(...Object.values(COMMENT_LIMITS));
 
 // Instagram takes images from 4:5 to 1.91:1; others are cropped to the nearest of the two.
-const MIN_RATIO = 4 / 5;
-const MAX_RATIO = 1.91;
+export const MIN_RATIO = 4 / 5;
+export const MAX_RATIO = 1.91;
 export const instagramRatio = (width: number, height: number) => Math.min(MAX_RATIO, Math.max(MIN_RATIO, width / height));
 export const cropsOnInstagram = (width: number, height: number) => Math.abs(instagramRatio(width, height) - width / height) > 0.01;
 
-export type MediaFacts = { kind: "image" | "video"; duration: number | null };
-
 /** Why the network would refuse the post, in words for the person writing it. */
-export function problemsWith(platform: Platform, text: string, media: MediaFacts[]): string[] {
+export function problemsWith(platform: Platform, text: string, media: ({ kind: "image" } | { kind: "video"; duration: number | null })[]): string[] {
   const problems: string[] = [];
   const name = PLATFORM_LABELS[platform];
   const videos = media.filter((m) => m.kind === "video");
   if (text.length > TEXT_LIMITS[platform]) problems.push(`${name} text is at most ${TEXT_LIMITS[platform].toLocaleString("en-US")} characters; this has ${text.length.toLocaleString("en-US")}`);
-  if (media.length > MAX_MEDIA) problems.push(`A post takes up to ${MAX_MEDIA} photos`);
   if (videos.length && media.length > 1) problems.push("A post takes photos or one video, not both");
   if (platform === "facebook") {
     if (!text.trim() && !media.length) problems.push("A Facebook post needs text, a photo or a video");

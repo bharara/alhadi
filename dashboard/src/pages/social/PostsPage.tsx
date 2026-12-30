@@ -6,11 +6,10 @@ import { crm, unwrap } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
 import { dataOr, QueryView, useQuery, useSearchState } from "@/lib/hooks";
 import { Button } from "@/ui/button";
-import { cn } from "@/ui/cn";
 import { Input, Select } from "@/ui/form";
-import { EmptyState, PageHeader, Pagination } from "@/ui/layout";
+import { EmptyState, PageHeader, Pagination, Tabs } from "@/ui/layout";
 import { Table, Td, Th, Tr } from "@/ui/table";
-import { AccountName, accountOptions, count, StatusBadge, Thumb, type Post } from "./shared";
+import { accountOptions, count, isSending, PostCell, StatusBadge, useReloadWhile } from "./shared";
 
 const LIMIT = 25;
 const VIEWS: { value: PostView | ""; label: string }[] = [
@@ -30,14 +29,7 @@ export function PostsPage() {
     () => unwrap(crm.social.posts.$get({ query: { limit: String(LIMIT), offset: filters.offset ?? "0", view: (filters.view as PostView) || undefined, account_id: filters.account, search: filters.q } })),
     filters,
   );
-  // A post being sent changes on its own within a minute or two.
-  const sending = dataOr(query, null)?.posts.some(isSending) ?? false;
-  const { retry } = query;
-  React.useEffect(() => {
-    if (!sending) return;
-    const timer = setInterval(retry, 15_000);
-    return () => clearInterval(timer);
-  }, [sending, retry]);
+  useReloadWhile(dataOr(query, null)?.posts.some(isSending) ?? false, query.retry);
 
   return (
     <>
@@ -51,24 +43,7 @@ export function PostsPage() {
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex max-w-full overflow-x-auto rounded-md border border-border bg-card p-0.5" role="tablist">
-          {VIEWS.map((v) => {
-            const attention = v.value === "attention" ? (dataOr(query, null)?.needing_attention ?? 0) : 0;
-            const active = (filters.view ?? "") === v.value;
-            return (
-              <button
-                key={v.value}
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilters({ view: v.value, offset: null })}
-                className={cn("whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium", active ? "bg-primary-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-              >
-                {v.label}
-                {attention > 0 && <span className="ml-1.5 rounded-full bg-destructive px-1.5 text-[10px] text-white">{attention}</span>}
-              </button>
-            );
-          })}
-        </div>
+        <Tabs tabs={VIEWS.map((v) => (v.value === "attention" ? { ...v, count: dataOr(query, null)?.needing_attention } : v))} value={(filters.view ?? "") as PostView | ""} onChange={(view) => setFilters({ view, offset: null })} />
         <Select className="max-w-[16rem]" aria-label="Account" value={filters.account ?? ""} placeholder="All accounts" options={accountOptions(dataOr(accounts, []))} onChange={(e) => setFilters({ account: e.target.value, offset: null })} />
         <form
           onSubmit={(e) => {
@@ -101,13 +76,7 @@ export function PostsPage() {
                   {posts.map((post) => (
                     <Tr key={post.id} onClick={() => navigate(`/social/posts/${post.id}`)}>
                       <Td className="min-w-[20rem]">
-                        <div className="flex gap-3">
-                          <Thumb src={post.thumbnail_url} video={post.media[0]?.kind === "video"} className="h-14 w-14" />
-                          <div className="min-w-0 max-w-md">
-                            <div className="line-clamp-2 font-medium">{post.text || "No text"}</div>
-                            <AccountName account={post.account} className="mt-1 text-xs text-muted-foreground" />
-                          </div>
-                        </div>
+                        <PostCell post={post} />
                       </Td>
                       <Td className="max-w-[16rem]">
                         <StatusBadge status={post.status} />
@@ -130,5 +99,3 @@ export function PostsPage() {
     </>
   );
 }
-
-const isSending = (post: Post) => post.status === "publishing" || (post.status === "scheduled" && Date.parse(post.scheduled_at!) <= Date.now());

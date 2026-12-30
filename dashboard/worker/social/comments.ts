@@ -1,12 +1,12 @@
-import { all, first, newId, nowIso, run, stmt } from "../db";
+import { all, first, newId, nowIso, run, stmt, type Db } from "../db";
 import type { Env } from "../env";
 import { ApiError } from "../http";
 import { loadAccount, noteSignedOut, targetOf } from "./accounts";
-import { MetaError, sendComment } from "./meta";
+import { networks } from "./meta";
+import { MetaError } from "./meta/graph";
 import { COMMENT_LIMITS, PLATFORM_LABELS, type Platform } from "./rules";
 import { mediaView, readMedia } from "./media";
 import { loadPostRow } from "./posts";
-import { markAnswered } from "./sync";
 
 type CommentRow = {
   id: string;
@@ -49,7 +49,7 @@ function toComment(env: Env, row: CommentRow) {
   };
 }
 
-export type CommentFilters = { needs_reply?: boolean; account_id?: string; post_id?: string; limit: number; offset: number };
+type CommentFilters = { needs_reply?: boolean; account_id?: string; post_id?: string; limit: number; offset: number };
 
 /** Newest first, or in thread order (oldest first) for one post. */
 export async function listComments(env: Env, { needs_reply, account_id, post_id, limit, offset }: CommentFilters) {
@@ -92,7 +92,7 @@ export async function addComment(env: Env, input: { post_id: string; reply_to?: 
 
   let externalId: string;
   try {
-    externalId = await sendComment(await targetOf(env, await loadAccount(env.DB, post.account_id)), { post: post.external_id, comment: thread }, text);
+    externalId = await networks[post.platform].sendComment(await targetOf(env, await loadAccount(env.DB, post.account_id)), { post: post.external_id, comment: thread }, text);
   } catch (error) {
     await noteSignedOut(env, post.account_id, error);
     if (!(error instanceof MetaError)) throw error;
@@ -114,8 +114,18 @@ export async function addComment(env: Env, input: { post_id: string; reply_to?: 
   return toComment(env, (await first<CommentRow>(env.DB, `${COMMENT_SELECT} WHERE c.external_id = ?`, [externalId]))!);
 }
 
-/** Takes a comment off, or puts it back on, the needs-reply list. */
-export async function setHandled(env: Env, id: string, handled: boolean) {
-  await run(env.DB, "UPDATE social_comments SET handled_at = ? WHERE id = ?", [handled ? nowIso() : null, id]);
+/** Takes a comment off the needs-reply list without replying. */
+export async function markDone(env: Env, id: string) {
+  await run(env.DB, "UPDATE social_comments SET handled_at = ? WHERE id = ?", [nowIso(), id]);
   return toComment(env, await loadComment(env, id));
 }
+
+/** A comment is handled once we reply later in its thread, wherever the reply was written. */
+export const markAnswered = (db: Db, postId: string) =>
+  stmt(
+    db,
+    `UPDATE social_comments SET handled_at = ?1 WHERE post_id = ?2 AND from_us = 0 AND handled_at IS NULL AND EXISTS (
+       SELECT 1 FROM social_comments r WHERE r.post_id = ?2 AND r.from_us = 1 AND r.commented_at >= social_comments.commented_at
+         AND r.parent_external_id = COALESCE(social_comments.parent_external_id, social_comments.external_id))`,
+    [nowIso(), postId],
+  );

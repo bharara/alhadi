@@ -8,6 +8,11 @@ import { deleteUnusedMedia } from "./social/media";
 import { publishDuePosts } from "./social/publish";
 import { syncNextAccount } from "./social/sync";
 
+/** One or the other, because the free plan gives a run too little CPU time and too few requests for both. */
+async function publishOrSync(env: Env): Promise<void> {
+  if (!(await publishDuePosts(env))) await syncNextAccount(env);
+}
+
 /** Runs independent jobs together: one failing doesn't stop the others. */
 async function runAll(name: string, jobs: (Promise<unknown> | null)[]): Promise<void> {
   for (const result of await Promise.allSettled(jobs)) if (result.status === "rejected") console.error(`[cron] ${name} job failed`, result.reason);
@@ -20,7 +25,7 @@ const CRON_JOBS: Record<string, (env: Env) => Promise<void>> = {
     return runAll("nightly", [deleteOldEvents(env.DB), searchConsoleConfigured(env) ? syncSearchConsole(env, range.start, range.end) : null, deleteUnusedMedia(env)]);
   },
   "*/5 * * * *": processSiteRebuild,
-  "* * * * *": (env) => runAll("social", [publishDuePosts(env), syncNextAccount(env)]),
+  "* * * * *": (env) => runAll("social", [publishOrSync(env)]),
 };
 
 export default {

@@ -56,14 +56,16 @@ export async function socialStats(env: Env, days: number, topPosts: number) {
     const { views, posts: published, interactions } = now.get(a.id)!;
     return { id: a.id, platform: a.platform, name: a.name, status: a.status, followers: a.followers, followers_change: a.followers === null ? null : a.followers - began.get(a.id)!, views, posts: published, interactions };
   });
+  // What a disconnected account had stays in its own row, but it no longer counts as our audience.
+  const following = byAccount.filter((a) => a.status !== "disconnected");
   const sum = (values: (number | null)[]) => values.reduce<number>((total, v) => total + (v ?? 0), 0);
   const points = new Map((daily!.results as { day: string; platform: Platform; views: number | null; followers: number | null }[]).map((d) => [`${d.day} ${d.platform}`, d]));
 
   return {
     range: { start, end },
     totals: {
-      followers: sum(byAccount.map((a) => a.followers)),
-      followers_change: sum(byAccount.map((a) => a.followers_change)),
+      followers: sum(following.map((a) => a.followers)),
+      followers_change: sum(following.map((a) => a.followers_change)),
       views: sum(byAccount.map((a) => a.views)),
       posts: sum(byAccount.map((a) => a.posts)),
       interactions: sum(byAccount.map((a) => a.interactions)),

@@ -1,11 +1,11 @@
 import React from "react";
-import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ExternalLink, ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { InferResponseType } from "hono/client";
 import { crm, errorMessage, unwrap } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import { QueryView, useAction, useQuery } from "@/lib/hooks";
+import { QueryView, useAction, useLeaveWarning, useQuery } from "@/lib/hooks";
 import { WEBSITE_PROJECTS } from "@worker/inventory/fields";
 import { useSession } from "@/session";
 import { Button } from "@/ui/button";
@@ -107,18 +107,7 @@ function Editor({ article, onChange }: { article: Article; onChange: (a: Article
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  React.useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !remove.pending && currentLocation.pathname !== nextLocation.pathname);
-  React.useEffect(() => {
-    if (blocker.state !== "blocked") return;
-    if (window.confirm("You have unsaved changes. Leave without saving?")) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
+  useLeaveWarning(() => dirty && !remove.pending, "You have unsaved changes. Leave without saving?");
 
   async function onDelete() {
     if (await remove.run()) {

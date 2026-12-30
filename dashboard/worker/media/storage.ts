@@ -1,6 +1,7 @@
 import type { Env } from "../env";
 
 export type PhotoSize = { width: number; height: number };
+export type StoredPhoto = PhotoSize & { key: string };
 
 // Each photo is two R2 objects under one key: the full image and its thumbnail.
 export const photoFiles = (key: string) => ({ full: `${key}-1600.webp`, thumb: `${key}-600.webp` });

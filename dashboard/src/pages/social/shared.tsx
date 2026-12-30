@@ -48,6 +48,31 @@ export function Thumb({ src, video, className }: { src: string | null; video?: b
   );
 }
 
+/** A post's picture, first words and account, for a table cell. */
+export function PostCell({ post }: { post: Post }) {
+  return (
+    <div className="flex gap-3">
+      <Thumb src={post.thumbnail_url} video={post.media[0]?.kind === "video"} className="h-14 w-14" />
+      <div className="min-w-0 max-w-md">
+        <div className="line-clamp-2 font-medium">{post.text || "No text"}</div>
+        <AccountName account={post.account} className="mt-1 text-xs text-muted-foreground" />
+      </div>
+    </div>
+  );
+}
+
+/** Being sent, or due and about to be picked up. */
+export const isSending = ({ status, scheduled_at }: Post) => status === "publishing" || (status === "scheduled" && scheduled_at !== null && Date.parse(scheduled_at) <= Date.now());
+
+/** Reloads while a post is being sent, which changes on its own within a minute or two. */
+export function useReloadWhile(sending: boolean, reload: () => void): void {
+  React.useEffect(() => {
+    if (!sending) return;
+    const timer = setInterval(reload, 15_000);
+    return () => clearInterval(timer);
+  }, [sending, reload]);
+}
+
 export const count = (value: number | null) => (value === null ? "—" : formatNumber(value));
 
 export const interactions = ({ likes, comments, shares, saves }: Post["metrics"]) => (likes ?? 0) + (comments ?? 0) + (shares ?? 0) + (saves ?? 0);

@@ -40,6 +40,8 @@ CREATE TABLE social_posts (
   -- Instagram prepares a post in a container, then publishes it.
   container_id TEXT,
   started_at TEXT,
+  -- Set before the call that publishes. From then on, only a clear answer from Meta tells whether the post is live.
+  attempted_at TEXT,
   -- While set in the future, one cron run is publishing the post.
   lease_until TEXT,
   external_id TEXT,
@@ -48,9 +50,12 @@ CREATE TABLE social_posts (
   thumbnail_url TEXT,
   -- How many comments the post had when they were last read.
   comments_read INTEGER NOT NULL DEFAULT 0,
+  -- When it was last read after dropping out of the account's recent posts.
+  read_at TEXT,
   created_by_user_id TEXT REFERENCES users (id) ON DELETE SET NULL,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  CHECK (status <> 'scheduled' OR scheduled_at IS NOT NULL)
 );
 CREATE UNIQUE INDEX ix_social_posts_external ON social_posts (account_id, external_id) WHERE external_id IS NOT NULL;
 CREATE INDEX ix_social_posts_due ON social_posts (status, scheduled_at);

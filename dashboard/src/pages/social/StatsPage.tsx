@@ -5,11 +5,10 @@ import { PLATFORMS, type Platform } from "@worker/social/rules";
 import { crm, unwrap } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
 import { QueryView, Spinner, useQuery } from "@/lib/hooks";
-import { cn } from "@/ui/cn";
-import { Card, EmptyState, PageHeader } from "@/ui/layout";
+import { Card, EmptyState, PageHeader, Tabs } from "@/ui/layout";
 import { Table, Td, Th, Tr } from "@/ui/table";
 import { DeltaTile, PeriodSelect, percentChange, usePeriod } from "../analytics-shared";
-import { AccountName, count, interactions, Thumb } from "./shared";
+import { AccountName, count, interactions, PostCell } from "./shared";
 
 const SocialChart = React.lazy(() => import("./SocialChart"));
 
@@ -101,13 +100,7 @@ function Report({ stats }: { stats: Stats }) {
               {stats.top_posts.map((post) => (
                 <Tr key={post.id} onClick={() => navigate(`/social/posts/${post.id}`)}>
                   <Td className="min-w-[18rem]">
-                    <div className="flex gap-3">
-                      <Thumb src={post.thumbnail_url} video={post.media[0]?.kind === "video"} className="h-11 w-11" />
-                      <div className="min-w-0 max-w-sm">
-                        <div className="truncate font-medium">{post.text || "No text"}</div>
-                        <AccountName account={post.account} className="mt-0.5 text-xs text-muted-foreground" />
-                      </div>
-                    </div>
+                    <PostCell post={post} />
                   </Td>
                   <Td className="whitespace-nowrap text-muted-foreground">{formatDate(post.published_at)}</Td>
                   <Td className="text-right tabular-nums">{count(post.metrics.views)}</Td>
@@ -145,21 +138,7 @@ function TrendCard({ stats }: { stats: Stats }) {
   return (
     <Card
       title={trend === "views" ? "Views per day" : "Followers gained so far"}
-      actions={
-        <div className="flex rounded-md border border-border p-0.5" role="tablist">
-          {TRENDS.map((t) => (
-            <button
-              key={t.value}
-              role="tab"
-              aria-selected={trend === t.value}
-              onClick={() => setTrend(t.value)}
-              className={cn("rounded px-3 py-1.5 text-xs font-medium", trend === t.value ? "bg-primary-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      }
+      actions={<Tabs tabs={TRENDS} value={trend} onChange={setTrend} />}
     >
       {platforms.length ? (
         <React.Suspense fallback={<Spinner className="py-24" />}>

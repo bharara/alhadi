@@ -1,12 +1,12 @@
 import React from "react";
-import { useBlocker, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cropsOnInstagram, instagramRatio, PLATFORM_LABELS, problemsWith, TEXT_LIMITS, type Platform } from "@worker/social/rules";
 import type { SendMode } from "@worker/social/posts";
 import { crm, unwrap } from "@/lib/api";
 import { formatNumber, fromLocalInput, toLocalInput } from "@/lib/format";
 import type { SocialMedia } from "@/lib/images";
-import { useAction } from "@/lib/hooks";
+import { useAction, useLeaveWarning } from "@/lib/hooks";
 import { useSession } from "@/session";
 import { Button } from "@/ui/button";
 import { Checkbox, Field, Input, Textarea } from "@/ui/form";
@@ -14,8 +14,8 @@ import { Card, ConfirmDialog } from "@/ui/layout";
 import { MediaField } from "./MediaField";
 import { AccountName, accountLabel, Thumb, type Account, type Post } from "./shared";
 
-/** Writes a new post for several accounts, or edits one that hasn't gone out. */
-export function Composer({ accounts, post, onSaved }: { accounts: Account[]; post?: Post; onSaved?: (post: Post) => void }) {
+/** Writes a new post for several `accounts`, or edits one `post` that hasn't gone out. */
+export function Composer({ accounts = [], post, onSaved }: { accounts: Account[]; post?: never; onSaved?: never } | { accounts?: never; post: Post; onSaved: () => void }) {
   const navigate = useNavigate();
   const isAdmin = useSession().user.role === "admin";
   const usable = accounts.filter((a) => a.status === "connected");
@@ -33,19 +33,17 @@ export function Composer({ accounts, post, onSaved }: { accounts: Account[]; pos
   const cropped = platforms.includes("instagram") && media.some((m) => m.kind === "image" && cropsOnInstagram(m.width, m.height));
 
   const content = JSON.stringify([text, media.map((m) => m.key), when]);
-  const [initial] = React.useState(content);
-  const saved = React.useRef(false);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => !saved.current && content !== initial && currentLocation.pathname !== nextLocation.pathname);
+  const saved = React.useRef(content);
+  useLeaveWarning(() => content !== saved.current, "What you changed in this post isn't saved. Leave without saving?");
 
   const save = useAction(async (mode: SendMode) => {
     const send = { mode, scheduled_at: mode === "now" ? null : fromLocalInput(when) };
     const keys = media.map((m) => m.key);
-    const result = post
-      ? await unwrap(crm.social.posts[":id"].$patch({ param: { id: post.id }, json: { text, media: keys, send } }))
-      : (await unwrap(crm.social.posts.$post({ json: { account_ids: chosen, text, media: keys, send } }))).posts[0]!;
-    saved.current = true;
+    if (post) await unwrap(crm.social.posts[":id"].$patch({ param: { id: post.id }, json: { text, media: keys, send, updated_at: post.updated_at } }));
+    else await unwrap(crm.social.posts.$post({ json: { account_ids: chosen, text, media: keys, send } }));
+    saved.current = content;
     toast.success(mode === "draft" ? "Draft saved" : mode === "now" ? "Publishing. It goes live in a minute or two" : "Scheduled");
-    if (post) onSaved?.(result);
+    if (post) onSaved();
     else navigate("/social");
   });
   const blocked = busy || targets.length === 0;
@@ -128,7 +126,6 @@ export function Composer({ accounts, post, onSaved }: { accounts: Account[]; pos
         }}
         onClose={() => setConfirming(false)}
       />
-      <ConfirmDialog open={blocker.state === "blocked"} title="Leave without saving?" body="What you changed in this post will be lost." confirmLabel="Leave" danger onConfirm={() => blocker.proceed?.()} onClose={() => blocker.reset?.()} />
     </div>
   );
 }
@@ -139,7 +136,8 @@ const PREVIEW_CHARS = 280;
 export function Preview({ account, text, media }: { account: { platform: Platform; name: string }; text: string; media: SocialMedia[] }) {
   const [first] = media;
   // Instagram shows a whole carousel in the first photo's shape.
-  const shape = first?.width ? { aspectRatio: String(account.platform === "instagram" && first.kind === "image" ? instagramRatio(first.width, first.height) : first.width / first.height) } : { aspectRatio: "1" };
+  const size = first?.kind === "video" ? first.cover : first;
+  const ratio = !size ? 1 : account.platform === "instagram" && first?.kind === "image" ? instagramRatio(size.width, size.height) : size.width / size.height;
   const caption = text && <p className="whitespace-pre-wrap break-words px-4 py-3 text-sm">{text.length > PREVIEW_CHARS ? `${text.slice(0, PREVIEW_CHARS)}… more` : text}</p>;
   return (
     <section className="overflow-hidden rounded-lg border border-border bg-card" aria-label={`${PLATFORM_LABELS[account.platform]} preview`}>
@@ -148,7 +146,7 @@ export function Preview({ account, text, media }: { account: { platform: Platfor
       </div>
       {account.platform === "facebook" && caption}
       {first && (
-        <div className="relative mx-auto max-h-[28rem] overflow-hidden" style={shape}>
+        <div className="relative mx-auto max-h-[28rem] overflow-hidden" style={{ aspectRatio: String(ratio) }}>
           <Thumb src={first.thumb} video={first.kind === "video"} className="h-full w-full rounded-none" />
           {media.length > 1 && <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">1/{media.length}</span>}
         </div>

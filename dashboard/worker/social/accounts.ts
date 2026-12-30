@@ -1,11 +1,13 @@
 import { all, first, newId, nowIso, run, stmt, type Db } from "../db";
 import type { Env } from "../env";
 import { ApiError } from "../http";
-import { accountsFromCode, MetaError, signInUrl, type MetaApp, type Target } from "./meta";
+import { MetaError, type Target } from "./meta/graph";
+import { accountsFromCode, signInUrl, type MetaApp } from "./meta/signin";
 import type { Platform } from "./rules";
 
 export type AccountStatus = "connected" | "needs_reauth" | "disconnected";
 export type AccountRow = { id: string; platform: Platform; external_id: string; name: string; status: AccountStatus; status_detail: string | null; missing_permissions: string | null; synced_at: string | null };
+export const ACCOUNT_SELECT = "SELECT a.id, a.platform, a.external_id, a.name, a.status, a.status_detail, a.missing_permissions, a.synced_at FROM social_accounts a";
 
 export const callbackUrl = (env: Env) => `${env.APP_URL.replace(/\/$/, "")}/api/crm/social/connect/callback`;
 
@@ -60,13 +62,12 @@ export async function disconnect(env: Env, id: string): Promise<void> {
 export const listAccounts = (db: Db) =>
   all<AccountRow & { followers: number | null }>(
     db,
-    `SELECT a.id, a.platform, a.external_id, a.name, a.status, a.status_detail, a.missing_permissions, a.synced_at,
-            (SELECT followers FROM social_account_metrics m WHERE m.account_id = a.id AND followers IS NOT NULL ORDER BY day DESC LIMIT 1) AS followers
-     FROM social_accounts a ORDER BY a.status = 'disconnected', a.platform, a.name`,
+    `SELECT a.*, (SELECT followers FROM social_account_metrics m WHERE m.account_id = a.id AND followers IS NOT NULL ORDER BY day DESC LIMIT 1) AS followers
+     FROM (${ACCOUNT_SELECT}) a ORDER BY a.status = 'disconnected', a.platform, a.name`,
   );
 
 export async function loadAccount(db: Db, id: string): Promise<AccountRow> {
-  const row = await first<AccountRow>(db, "SELECT id, platform, external_id, name, status, status_detail, missing_permissions, synced_at FROM social_accounts WHERE id = ?", [id]);
+  const row = await first<AccountRow>(db, `${ACCOUNT_SELECT} WHERE a.id = ?`, [id]);
   if (!row) throw new ApiError(404, "Account not found");
   return row;
 }

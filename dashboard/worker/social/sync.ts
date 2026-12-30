@@ -11,13 +11,13 @@ const SYNC_EVERY_MS = 30 * 60_000;
 // Meta fills in the last days late, so they are read again.
 const LATE_DAYS = 3;
 const MAX_DAYS = 28;
-const RECENT_POSTS = 25;
-const POSTS_AFTER_A_GAP = 50;
-// Posts past the recent ones take turns, so theirs refresh every few hours.
-const OLDER_POSTS = 25;
+const RECENT_POSTS = 10;
+const MAX_RECENT_POSTS = 50;
+// Posts past the recent ones take turns.
+const OLDER_POSTS = 10;
 const DAY_MS = 86_400_000;
 
-/** Syncs the one account whose turn it is, so a cron run stays within the Worker's limits. */
+/** Syncs the one account whose turn it is, to keep a cron run short. */
 export async function syncNextAccount(env: Env): Promise<void> {
   const account = await first<AccountRow>(env.DB, `${ACCOUNT_SELECT} WHERE a.status = 'connected' AND a.sync_after <= ? ORDER BY a.sync_after LIMIT 1`, [nowIso()]);
   if (account) await syncAccount(env, account);
@@ -30,7 +30,7 @@ export async function syncAccount(env: Env, account: AccountRow): Promise<void> 
   const daysMissed = account.synced_at ? Math.floor((Date.now() - Date.parse(account.synced_at)) / DAY_MS) : MAX_DAYS;
   try {
     const target = await targetOf(env, account);
-    const recent = await networks[account.platform].recentPosts(target, daysMissed ? POSTS_AFTER_A_GAP : RECENT_POSTS);
+    const recent = await networks[account.platform].recentPosts(target, Math.min(MAX_RECENT_POSTS, RECENT_POSTS + 2 * daysMissed));
     const posts = [...recent, ...(await olderPosts(env.DB, account.id, target, recent))];
     await savePosts(env.DB, account.id, posts);
     await savePostMetrics(env.DB, account.id, target, posts);

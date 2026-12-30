@@ -98,7 +98,7 @@ export function AccountsPage() {
               </Table>
             )}
             <p className="text-xs text-muted-foreground">
-              Posts, stats and comments refresh every 30 minutes, and older posts every few hours. To let Claude post too, add the CRM as a connector; the <Link to="/social" className="underline">posts</Link> it writes appear here.
+              Posts, stats and comments refresh every 30 minutes, and older posts at least once a day. To let Claude post too, add the CRM as a connector; the <Link to="/social" className="underline">posts</Link> it writes appear here.
             </p>
           </div>
         )}

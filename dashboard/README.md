@@ -39,7 +39,7 @@ Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`
 Dashboard → Social posts to our Facebook Page and Instagram account, now or at a set time, and shows their stats and comments (`worker/social/`, tables `social_*`). Members write drafts; only admins publish, reply to comments and connect accounts.
 
 **How it works:**
-- A cron runs every minute. It sends the posts that are due (`publish.ts`) or, when none are, syncs one account whose turn it is (`sync.ts`), so each run stays within the free plan's limits. An account syncs every 30 minutes: its newest posts each time, older ones in turns. Posts made outside the CRM are imported too.
+- A cron runs every minute. It sends the posts that are due (`publish.ts`) or, when none are, syncs one account whose turn it is (`sync.ts`), to keep each run short. An account syncs every 30 minutes: its newest posts each time, older ones in turns. Posts made outside the CRM are imported too.
 - A post Meta never confirmed is marked "Check the account" and is not sent again by itself. If the next sync finds it live, it is linked and marked published.
 - Photos and videos sit in R2 under `social/`. Meta gets a JPEG copy, cropped for Instagram where needed. A nightly job deletes unused uploads, and everything but the thumbnails once a post is live.
 - To delete someone's comment for them (the privacy page promises it), delete it on Facebook or Instagram. The next time the post is read, our copy goes too.

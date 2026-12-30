@@ -13,6 +13,7 @@ import { prospectRoutes } from "./prospects/routes";
 import { reportRoutes } from "./report/routes";
 import { collectRoutes } from "./site-analytics/collect";
 import { siteAnalyticsRoutes } from "./site-analytics/routes";
+import { socialRoutes, socialUploadRoutes } from "./social/routes";
 import { crmUserRoutes, userManagementRoutes } from "./users/routes";
 import { publicRoutes } from "./website/public";
 import { websiteRoutes } from "./website/routes";
@@ -27,6 +28,7 @@ const crm = new Hono<AuthedEnv>()
   .route("/articles", articleRoutes)
   .route("/analytics", analyticsRoutes)
   .route("/site-analytics", siteAnalyticsRoutes)
+  .route("/social", socialRoutes)
   .route("/user-management", userManagementRoutes);
 
 // The MCP server for admins' AI apps (claude.ai connectors), at crm.bestbuilderdeveloper.com/mcp.
@@ -44,6 +46,7 @@ export const app = new Hono<WorkerEnv>()
   .route("/api/auth/password-link", passwordLinkRoutes)
   .route("/api/me", meRoutes)
   .route("/api/crm", crm)
+  .route("/api/social-upload", socialUploadRoutes)
   .route("/", oauthRoutes)
   .route("/mcp", mcp)
   .notFound((c) => c.json({ detail: "Not found" }, 404));

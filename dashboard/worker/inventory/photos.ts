@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { all, first, newId, nowIso, stmt } from "../db";
+import { all, first, newId, nowIso, stmt, type Db } from "../db";
 import type { AuthedEnv, Env } from "../env";
 import { ApiError } from "../http";
 import { requestSiteRebuild } from "../site-build";
 import { idParam, zJson, zParam } from "../validation";
-import { MAX_PHOTOS } from "./fields";
-import { deletePhotos, photoUrls, putPhoto } from "../media/storage";
+import { autoTitle, MAX_PHOTOS, type InventoryType } from "./fields";
+import { deletePhotos, photoUrls, putPhoto, type StoredPhoto } from "../media/storage";
 import { readImageUpload } from "../media/upload";
 import { loadEditable } from "./store";
 
@@ -15,6 +15,21 @@ type PhotoRow = { id: string; storage_key: string; width: number; height: number
 async function photosOf(env: Env, propertyId: string) {
   const rows = await all<PhotoRow>(env.DB, "SELECT id, storage_key, width, height, alt, sort_order FROM property_photos WHERE property_id = ? ORDER BY sort_order, created_at", [propertyId]);
   return rows.map(({ storage_key, ...photo }) => ({ ...photo, ...photoUrls(env, storage_key) }));
+}
+
+/** The first photos of a property, as on the website. */
+export const firstPhotos = (db: Db, propertyId: string, limit: number) =>
+  all<StoredPhoto>(db, "SELECT storage_key AS key, width, height FROM property_photos WHERE property_id = ? ORDER BY sort_order, created_at LIMIT ?", [propertyId, limit]);
+
+/** Every property that has photos, the published and newest first. */
+export async function propertiesWithPhotos(db: Db): Promise<{ id: string; title: string; photos: StoredPhoto[] }[]> {
+  type Row = StoredPhoto & { property_id: string; size: string; type: InventoryType; block: string | null; web_title: string | null };
+  const rows = await all<Row>(
+    db,
+    `SELECT i.id AS property_id, i.size, i.type, i.block, i.web_title, p.storage_key AS key, p.width, p.height
+     FROM property_photos p JOIN inventory_items i ON i.id = p.property_id ORDER BY i.published DESC, i.created_at DESC, i.id, p.sort_order LIMIT 1000`,
+  );
+  return [...Map.groupBy(rows, (r) => r.property_id)].map(([id, photos]) => ({ id, title: photos[0]!.web_title || autoTitle(photos[0]!), photos: photos.map(({ key, width, height }) => ({ key, width, height })) }));
 }
 
 // Mounted at /inventory/:id/photos. The browser resizes photos to WebP before uploading (src/lib/images.ts).

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Footer from './Footer.astro';
+import { brand } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** ISO day of the last change to the text. */
+  updated: string;
+}
+
+const { title, description, path, updated } = Astro.props;
+const updatedText = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={`${title} | ${brand}`} description={description}>
+  <header class="wrap"><Nav /></header>
+  <main class="wrap legal">
+    <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: title, href: path }]} />
+    <h1>{title}</h1>
+    <p class="updated">Last updated <time datetime={updated}>{updatedText}</time></p>
+    <div class="text"><slot /></div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .legal {
+    padding-top: 50px;
+    padding-bottom: 100px;
+  }
+  h1 {
+    font-weight: 800;
+    font-size: clamp(38px, 6vw, 72px);
+    line-height: 0.95;
+    margin: 16px 0;
+  }
+  .updated {
+    color: var(--mut);
+    font-size: 14px;
+  }
+  .text {
+    max-width: 720px;
+    color: #cfc8bb;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .text :global(h2) {
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 44px 0 12px;
+    color: var(--gold-2);
+  }
+  .text :global(p),
+  .text :global(ul) {
+    margin-top: 14px;
+  }
+  .text :global(ul) {
+    padding-left: 22px;
+  }
+  .text :global(li) {
+    margin-top: 8px;
+  }
+  .text :global(a) {
+    color: var(--gold-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .legal {
+      padding-top: 24px;
+      padding-bottom: 60px;
+    }
+  }
+</style>

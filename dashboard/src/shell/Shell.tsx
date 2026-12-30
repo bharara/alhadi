@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { Activity, BarChart3, Building2, CheckSquare, Globe, Newspaper, LayoutDashboard, LogOut, Menu, MessageSquare, Users, X } from "lucide-react";
+import { Activity, BarChart3, Building2, CheckSquare, Globe, MessagesSquare, Plug, Share2, TrendingUp, Newspaper, LayoutDashboard, LogOut, Menu, MessageSquare, Users, X } from "lucide-react";
 import { useSession } from "@/session";
 import { cn } from "@/ui/cn";
 import logo from "@/logo.png";
@@ -18,6 +18,12 @@ const NAV = [
     { to: "/articles", label: "Articles", icon: Newspaper },
     { to: "/site-analytics", label: "Site analytics", icon: Activity },
     { to: "/analytics", label: "Search analytics", icon: BarChart3 },
+  ] },
+  { group: "Social", items: [
+    { to: "/social", label: "Posts", icon: Share2, end: true },
+    { to: "/social/comments", label: "Comments", icon: MessagesSquare },
+    { to: "/social/stats", label: "Stats", icon: TrendingUp },
+    { to: "/social/accounts", label: "Accounts", icon: Plug },
   ] },
 ] as const;
 

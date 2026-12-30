@@ -24,6 +24,10 @@ export type Env = {
   GSC_SERVICE_ACCOUNT_JSON?: string;
   /** Cloudflare API token with Pages edit access, used to start landing builds. */
   PAGES_API_TOKEN?: string;
+  /** The Meta app that signs in to Facebook Pages and Instagram, and its Facebook Login for Business configuration. */
+  META_APP_ID?: string;
+  META_APP_SECRET?: string;
+  META_LOGIN_CONFIG_ID?: string;
 };
 
 export type SessionUser = { id: string; username: string; role: "admin" | "member" };

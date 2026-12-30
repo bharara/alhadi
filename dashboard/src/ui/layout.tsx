@@ -46,6 +46,26 @@ export function Badge({ tone = "neutral", className, children }: { tone?: Tone; 
   return <span className={cn("inline-flex items-center whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium", TONES[tone], className)}>{children}</span>;
 }
 
+/** A row of tabs, one always chosen; `count` shows a red number beside the label. */
+export function Tabs<T extends string>({ tabs, value, onChange, className }: { tabs: readonly { value: T; label: string; count?: number }[]; value: T; onChange: (value: T) => void; className?: string }) {
+  return (
+    <div className={cn("flex max-w-full overflow-x-auto rounded-md border border-border bg-card p-0.5", className)} role="tablist">
+      {tabs.map((tab) => (
+        <button
+          key={tab.value}
+          role="tab"
+          aria-selected={value === tab.value}
+          onClick={() => onChange(tab.value)}
+          className={cn("whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium", value === tab.value ? "bg-primary-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
+        >
+          {tab.label}
+          {Boolean(tab.count) && <span className="ml-1.5 rounded-full bg-destructive px-1.5 text-[10px] text-white">{tab.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Stat({ label, value, hint, onClick }: { label: string; value: React.ReactNode; hint?: React.ReactNode; onClick?: () => void }) {
   const Tag = onClick ? "button" : "div";
   return (

@@ -13,6 +13,7 @@ export const GET: APIRoute = ({ site }) => {
     ...listings.map((l) => ({ path: listingPath(l), lastmod: l.updated_at.slice(0, 10), priority: '0.8' })),
     ...(articles.length ? [{ path: '/articles/', lastmod: articles.map((a) => a.updated_at).sort().at(-1)!.slice(0, 10), priority: '0.7' }] : []),
     ...articles.map((a) => ({ path: articlePath(a), lastmod: a.updated_at.slice(0, 10), priority: '0.7' })),
+    ...['/privacy/', '/terms/'].map((path) => ({ path, lastmod: today, priority: '0.2' })),
   ];
   const urls = entries
     .map(({ path, lastmod, priority }) => `  <url><loc>${new URL(path, site).href}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>${priority}</priority></url>`)

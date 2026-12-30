@@ -6,9 +6,8 @@ import { CHANNEL_LABELS, ENQUIRY_KINDS, ENQUIRY_LABELS } from "@worker/site-anal
 import { crm, unwrap } from "@/lib/api";
 import { formatDate, formatNumber, formatPercent } from "@/lib/format";
 import { QueryView, Spinner, useQuery } from "@/lib/hooks";
-import { Card, EmptyState, PageHeader } from "@/ui/layout";
+import { Card, EmptyState, PageHeader, Tabs } from "@/ui/layout";
 import { Table, Td, Th, Tr } from "@/ui/table";
-import { cn } from "@/ui/cn";
 import { DeltaTile, PeriodSelect, percentChange, pointsChange, usePeriod } from "../analytics-shared";
 
 const TrafficChart = React.lazy(() => import("./TrafficChart"));
@@ -186,21 +185,7 @@ function SourcesCard({ data }: { data: Report }) {
     <Card
       title="Traffic sources"
       bodyClassName="p-0"
-      actions={
-        <div className="flex rounded-md border border-border p-0.5" role="tablist">
-          {tabs.map((t) => (
-            <button
-              key={t.value}
-              role="tab"
-              aria-selected={tab === t.value}
-              onClick={() => setTab(t.value)}
-              className={cn("rounded px-3 py-1.5 text-xs font-medium", tab === t.value ? "bg-primary-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      }
+      actions={<Tabs tabs={tabs} value={tab} onChange={setTab} />}
     >
       <Table className="rounded-none border-0">
         <thead>

@@ -1,13 +1,11 @@
 import type { Env } from "../env";
 import { ApiError } from "../http";
-import { photoSize, putPhoto, type PhotoSize } from "./storage";
+import { photoSize, putPhoto, type StoredPhoto } from "./storage";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 // Images error codes that blame the file: too large, not an image, over 100 megapixels, unsupported, malformed.
 const BAD_IMAGE = new Set([9402, 9412, 9413, 9520, 9523]);
-
-export type ImportedImage = PhotoSize & { key: string };
 
 /** The key comes from the source, so importing it again finds the first copy. */
 async function keyFor(folder: string, source: string): Promise<string> {
@@ -15,17 +13,20 @@ async function keyFor(folder: string, source: string): Promise<string> {
   return `${folder}${[...new Uint8Array(digest, 0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
-export async function findImported(env: Env, folder: string, source: string): Promise<ImportedImage | null> {
+export async function findImported(env: Env, folder: string, source: string): Promise<StoredPhoto | null> {
   const key = await keyFor(folder, source);
   const size = await photoSize(env, key);
   return size && { key, ...size };
 }
 
 /** Copies an image from a public https address or a data: URL into R2; a 422 means the image itself is at fault. */
-export async function importImage(env: Env, folder: string, source: string): Promise<ImportedImage> {
+export async function importImage(env: Env, folder: string, source: string): Promise<StoredPhoto> {
   if (!/^(https:\/\/|data:image\/)/i.test(source)) throw new ApiError(422, "it isn't a public https:// address");
-  const original = await download(source);
-  const key = await keyFor(folder, source);
+  return storeImage(env, await keyFor(folder, source), await download(source));
+}
+
+/** Resizes an image into R2 as the full and thumbnail pair. */
+export async function storeImage(env: Env, key: string, original: Blob): Promise<StoredPhoto> {
   try {
     if (!("width" in (await env.IMAGES.info(original.stream() as never)))) throw new ApiError(422, "SVG images aren't supported");
     const full = await resize(env, original, 1600, 82);
@@ -52,8 +53,14 @@ async function resize(env: Env, image: Blob, maxEdge: number, quality: number): 
 }
 
 async function download(source: string): Promise<Blob> {
+  const response = await fetch(source, { headers: { Accept: "image/*" }, signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
+  if (!response) throw new ApiError(422, "it couldn't be downloaded");
+  return readImage(response);
+}
+
+/** The image a response holds, up to the size limit. */
+export async function readImage(response: Response): Promise<Blob> {
   try {
-    const response = await fetch(source, { headers: { Accept: "image/*" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok || !response.body) throw new ApiError(422, `its address answered ${response.status}`);
     if (response.headers.get("Content-Type")?.startsWith("text/")) throw new ApiError(422, "its address opens a web page, not an image");
     const chunks: Uint8Array<ArrayBuffer>[] = [];

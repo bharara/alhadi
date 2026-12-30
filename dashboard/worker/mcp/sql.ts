@@ -4,7 +4,7 @@ import { ApiError } from "../http";
 export const MAX_ROWS = 200;
 
 // Credentials and sign-in records. `team_members` is the safe view of users.
-const BLOCKED = /\b(users|user_invites|password_links|login_failures|password_hash|token)\b/i;
+const BLOCKED = /\b(users|user_invites|password_links|login_failures|social_credentials|password_hash|token)\b/i;
 
 // D1 has no read-only connection; as a subquery, only SELECT (or WITH … SELECT) parses.
 export async function runReadOnlySql(db: Db, query: string, params: (string | number | boolean | null)[]) {

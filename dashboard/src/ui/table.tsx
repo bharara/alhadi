@@ -26,7 +26,7 @@ export function Tr({ onClick, className, children, selected }: { onClick?: () =>
   return (
     <tr
       onClick={onClick}
-      className={cn("last:[&>td]:border-b-0", onClick && "cursor-pointer hover:bg-primary-muted/40", selected && "bg-primary-muted/60", className)}
+      className={cn("[&:last-child>td]:border-b-0", onClick && "cursor-pointer hover:bg-primary-muted/40", selected && "bg-primary-muted/60", className)}
     >
       {children}
     </tr>

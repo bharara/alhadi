@@ -13,6 +13,11 @@ import { InventoryPage } from "@/pages/inventory/InventoryPage";
 import { ProspectDetailPage } from "@/pages/prospects/ProspectDetailPage";
 import { ProspectsPage } from "@/pages/prospects/ProspectsPage";
 import { TouchesPage } from "@/pages/prospects/TouchesPage";
+import { AccountsPage } from "@/pages/social/AccountsPage";
+import { CommentsPage } from "@/pages/social/CommentsPage";
+import { NewPostPage, PostPage } from "@/pages/social/PostPage";
+import { PostsPage } from "@/pages/social/PostsPage";
+import { StatsPage } from "@/pages/social/StatsPage";
 import { TasksPage } from "@/pages/tasks/TasksPage";
 import { UsersPage } from "@/pages/users/UsersPage";
 import { WebsitePage } from "@/pages/website/WebsitePage";
@@ -78,6 +83,12 @@ function Root() {
               <Route path="website" element={<WebsitePage />} />
               <Route path="articles" element={<ArticlesPage />} />
               <Route path="articles/:articleId" element={<React.Suspense fallback={<Spinner className="py-32" />}><ArticleEditorPage /></React.Suspense>} />
+              <Route path="social" element={<PostsPage />} />
+              <Route path="social/new" element={<NewPostPage />} />
+              <Route path="social/posts/:postId" element={<PostPage />} />
+              <Route path="social/comments" element={<CommentsPage />} />
+              <Route path="social/stats" element={<StatsPage />} />
+              <Route path="social/accounts" element={<AccountsPage />} />
               <Route path="site-analytics" element={<SiteAnalyticsPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="users" element={auth.user.role === "admin" ? <UsersPage /> : <Navigate to="/" replace />} />

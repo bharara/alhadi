@@ -11,10 +11,10 @@ const SYNC_EVERY_MS = 30 * 60_000;
 // Meta fills in the last days late, so they are read again.
 const LATE_DAYS = 3;
 const MAX_DAYS = 28;
-const RECENT_POSTS = 25;
+const RECENT_POSTS = 10;
 const POSTS_AFTER_A_GAP = 50;
 // Posts past the recent ones take turns, so theirs refresh every few hours.
-const OLDER_POSTS = 25;
+const OLDER_POSTS = 10;
 const DAY_MS = 86_400_000;
 
 /** Syncs the one account whose turn it is, so a cron run stays within the Worker's limits. */

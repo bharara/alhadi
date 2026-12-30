@@ -81,8 +81,9 @@ export const facebook: Network = {
   async dailyViews(page, days) {
     const until = new Date(days.at(-1)!.end.getTime() + 86_400_000);
     const [reply] = await getMany<Insights>(page, [{ path: `${page.external_id}/insights`, params: { metric: "page_media_view", period: "day", since: unix(days[0]!.start), until: unix(until) } }]);
-    // Facebook stamps a day with the moment it ended.
-    return (reply?.data[0]?.values ?? []).flatMap((v) => (v.end_time ? [{ day: new Date(Date.parse(v.end_time) - 86_400_000).toISOString().slice(0, 10), views: v.value }] : []));
+    // Facebook stamps a day with the moment it ended, and answers 0 for one that hasn't started.
+    const asked = new Set(days.map((d) => d.day));
+    return (reply?.data[0]?.values ?? []).flatMap((v) => (v.end_time ? [{ day: new Date(Date.parse(v.end_time) - 86_400_000).toISOString().slice(0, 10), views: v.value }] : [])).filter((v) => asked.has(v.day));
   },
   async sendComment(page, on, message) {
     return (await post<{ id: string }>(page, `/${on.comment ?? on.post}/comments`, { message })).id;

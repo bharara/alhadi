@@ -39,7 +39,7 @@ export function useQuery<T>(load: () => Promise<T>, key: unknown = null): Query<
   return { ...state, retry, setData };
 }
 
-export const dataOr = <T,>(query: Query<T>, fallback: T): T => (query.status === "ready" ? query.data : fallback);
+export const dataOr = <T, F = T>(query: Query<T>, fallback: F): T | F => (query.status === "ready" ? query.data : fallback);
 
 export function QueryView<T>({ query, children }: { query: Query<T>; children: (data: T) => React.ReactNode }) {
   if (query.status === "loading") return <Spinner />;
@@ -70,21 +70,20 @@ function showError(error: unknown): void {
 /** Runs a write, shows its error as a toast, and resolves to whether it succeeded. */
 export function useAction<A extends unknown[], R>(action: (...args: A) => Promise<R>) {
   const [pending, setPending] = React.useState(false);
-  const run = React.useCallback(
-    async (...args: A): Promise<R | undefined> => {
-      setPending(true);
-      try {
-        return await action(...args);
-      } catch (error) {
-        showError(error);
-        return undefined;
-      } finally {
-        setPending(false);
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  // `run` stays the same function between renders but always calls the latest action, so it never sees old state.
+  const latest = React.useRef(action);
+  latest.current = action;
+  const run = React.useCallback(async (...args: A): Promise<R | undefined> => {
+    setPending(true);
+    try {
+      return await latest.current(...args);
+    } catch (error) {
+      showError(error);
+      return undefined;
+    } finally {
+      setPending(false);
+    }
+  }, []);
   return { run, pending };
 }
 

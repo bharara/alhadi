@@ -5,7 +5,7 @@ It runs as one Cloudflare Worker with D1, serving a React SPA. Everything lives 
 
 | Path | What |
 |---|---|
-| `worker/` | Hono API. One folder per feature (`prospects/`, `inventory/`, `website/`, `analytics/`, `users/`, `auth/`, `report/`) |
+| `worker/` | Hono API. One folder per feature (`prospects/`, `inventory/`, `website/`, `analytics/`, `social/`, `users/`, `auth/`, `report/`) |
 | `src/` | React 19 + Vite + Tailwind SPA. It talks to the Worker through the typed Hono client (`src/lib/api.ts`) |
 | `migrations/` | D1 schema (plain SQL, applied with `wrangler d1 migrations apply`) |
 
@@ -34,6 +34,26 @@ Dashboard → Articles writes the posts at `/articles/<slug>/` (table `articles`
 
 `worker/articles/sanitize.ts` is the only guard between the editor and the public site: the landing build renders `body_html` as-is.
 
+## Social media
+
+Dashboard → Social posts to our Facebook Page and Instagram account, now or at a set time, and shows their stats and comments (`worker/social/`, tables `social_*`). Members write drafts; only admins publish, reply to comments and connect accounts.
+
+**How it works:**
+- A cron runs every minute. It sends the posts that are due (`publish.ts`) and syncs one account whose turn it is (`sync.ts`); each account syncs every 30 minutes. Posts made outside the CRM are imported too.
+- A post Meta never confirmed is marked "Check the account" and is not sent again by itself. If the next sync finds it live, it is linked and marked published.
+- Photos and videos sit in R2 under `social/`. Meta gets a JPEG copy, cropped for Instagram where needed. A nightly job deletes unused uploads, and everything but the thumbnails once a post is live.
+- Access tokens are encrypted with a key derived from `SESSION_SECRET`, so rotating it means connecting the accounts again.
+
+**Setting up the Meta app** (once, at developers.facebook.com). Our own Page and Instagram need no App Review, as long as whoever connects them has a role on the app.
+1. Create a Business app and add **Facebook Login for Business** and the Instagram Graph API.
+2. Under Facebook Login for Business → Settings, allow the redirect address `https://crm.bestbuilderdeveloper.com/api/crm/social/connect/callback`.
+3. Create a configuration with a **User access token** and the permissions in `PERMISSIONS` (`worker/social/meta.ts`), plus `business_management` if the Page belongs to a business portfolio.
+4. In App settings → Basic, set the privacy policy to `https://bestbuilderdeveloper.com/privacy/`, the terms to `/terms/` and the data deletion instructions to `/privacy/#delete`.
+5. Switch the app to **Live**. Until then, only people with a role on the app can see what it posts.
+6. Set the three `META_*` secrets, then click Connect in Dashboard → Social → Accounts, signed in as someone with full control of the Page. The Instagram account must be a Business or Creator account linked to that Page.
+
+The Graph API version is pinned in `meta.ts`. Meta retires each version about two years after its release.
+
 ## MCP server (AI connectors)
 
 Admins can connect an AI app such as Claude to the CRM: in claude.ai, add a custom connector with the URL `https://crm.bestbuilderdeveloper.com/mcp`, then sign in with your dashboard username and password.
@@ -41,14 +61,15 @@ Admins can connect an AI app such as Claude to the CRM: in claude.ai, add a cust
 **Tools** (`worker/mcp/tools.ts`):
 - Read: `describe_data`, `query_sql` (one read-only SELECT, at most 200 rows), `search_prospects`, `get_prospect`, `list_articles`, `get_article`.
 - Add: `add_prospect` (never changes an existing lead with the same phone) and `create_article` (a draft unless `publish` is true; the body is sanitised like the editor's, and body and cover images are copied from public addresses).
-- There are no update or delete tools on purpose.
+- Social (`worker/mcp/social-tools.ts`): `list_social_accounts`, `list_social_posts`, `get_social_post`, `get_social_stats`, `create_social_post`, `update_social_post`, `create_social_upload_link`, `list_social_comments`, `add_social_comment`. The AI must say whether a post is a draft, scheduled or sent now, and is told to publish only when asked.
+- Only posts that haven't gone out can be changed. There are no other update tools and no delete tools, on purpose.
 
 **Access:**
 - Only active admins can connect. Tokens act as that admin and every call is re-checked against their account, so deactivating them, removing admin, or changing their password disconnects their apps on the next call.
 - The OAuth server (`worker/mcp/oauth.ts`) is stateless: client IDs, codes and tokens are JWTs signed with a key derived from `SESSION_SECRET`. Rotating it disconnects every app (and signs everyone out). Access tokens last an hour and refresh tokens 30 days.
 - Being stateless, an authorization code works more than once within its 5 minutes and refresh tokens don't rotate; PKCE and the per-call account check are what bound that.
 - Sign-ins share the dashboard's lockout (10 failures in 15 minutes).
-- `query_sql` can't read credential tables (`users`, invites, password links, login failures). The `team_members` view gives usernames and roles instead.
+- `query_sql` can't read credential tables (`users`, invites, password links, login failures, `social_credentials`). The `team_members` view gives usernames and roles instead.
 - Every tool call is logged as an `[mcp:audit]` line with the admin, the app and the input. Query them with `cf observability telemetry query`.
 
 ## Site analytics
@@ -98,18 +119,19 @@ The dashboard's deploy command is `pnpm run deploy`, which applies D1 migrations
 - R2 bucket `bbd-media`, public at `media.bestbuilderdeveloper.com`. Lifecycle rules live in `r2-lifecycle.json`; apply them with `wrangler r2 bucket lifecycle set bbd-media --file r2-lifecycle.json`.
   - Incomplete multipart uploads are aborted after 1 day.
   - Anything under `tmp/` expires after 1 day.
-  - Photos under `listings/` never expire. They are deleted with their photo, listing or property, and Standard storage is kept because every page view reads them.
+  - Photos under `listings/` and files under `social/` never expire. Listing photos are deleted with their photo, listing or property, social files by the nightly job. Standard storage is kept because every page view reads them.
 - Custom domain `crm.bestbuilderdeveloper.com`.
-- Crons: `30 2 * * *` syncs the last 5 days of Search Console data; `*/5 * * * *` starts a pending landing rebuild.
+- Crons: `30 2 * * *` syncs the last 5 days of Search Console data and deletes old analytics events and unused social files; `*/5 * * * *` starts a pending landing rebuild; `* * * * *` sends due social posts and syncs social accounts.
 
 **Worker secrets:**
 
 | Secret | What it is |
 |---|---|
-| `SESSION_SECRET` | Signs session cookies |
+| `SESSION_SECRET` | Signs session cookies and encrypts social access tokens |
 | `PASSWORD_PEPPER` | Mixed into every password hash. Changing it invalidates all passwords |
 | `PAGES_API_TOKEN` | Cloudflare token with Pages edit access. Starts landing builds when listings change |
 | `GSC_SERVICE_ACCOUNT_JSON` | Google service-account key. The account must be a user on `sc-domain:bestbuilderdeveloper.com` |
+| `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID` | The Meta app and its Facebook Login for Business configuration (see Social media) |
 
 ## Free plan notes
 
@@ -117,7 +139,7 @@ The dashboard's deploy command is `pnpm run deploy`, which applies D1 migrations
 - **D1 Free:** 5M rows read/day, 100k rows written/day, 5 GB storage.
   - Prospect lists read the latest touch from the prospect row (`last_touched_at` and friends), not by scanning touches.
   - A filtered search over all prospects still reads every prospect row, because SQLite `LIKE` can't use an index. With tens of thousands of prospects and heavy daily searching, the $5 Workers Paid plan (25B reads/month) removes that concern.
-- **Cron triggers:** the free plan allows 5 per account; this Worker uses one.
+- **Cron triggers:** the free plan allows 5 per account; this Worker uses three.
 
 ## Data from propCRM
 

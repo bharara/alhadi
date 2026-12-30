@@ -1,0 +1,42 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { brand, contact } from '../data/site';
+---
+
+<LegalPage
+  title="Terms of Use"
+  description="The terms for using the Best Builders & Developers website: property information, prices, images and links."
+  path="/terms/"
+  updated="2026-12-30"
+>
+  <p>These terms apply when you use this website, which is run by {brand} ("we"). If you don't agree with them, please don't use it.</p>
+
+  <h2>Property information</h2>
+  <p>
+    We publish property details, prices, payment plans and maps to help you choose. They can change or contain mistakes, and a property may be sold before
+    we update the site. Some images show designs or finished examples, not the exact property. Please confirm the details with us, and see the property,
+    before you decide.
+  </p>
+  <p>Nothing on this website is an offer or a contract. A sale is agreed only in a written agreement signed by the parties.</p>
+
+  <h2>Our content</h2>
+  <p>The text, photos, videos, plans and logos here belong to us or to those who let us use them. You may share links to our pages. Please ask before you copy or reuse the content.</p>
+
+  <h2>Fair use</h2>
+  <p>Don't try to damage the website, get around its security, or use it for anything unlawful.</p>
+
+  <h2>Other websites</h2>
+  <p>We link to services such as WhatsApp, Google Maps, Facebook and Instagram. They have their own terms, and we aren't responsible for them.</p>
+
+  <h2>Responsibility</h2>
+  <p>We take care to keep this website correct and available, but can't promise it always will be. As far as the law allows, we aren't responsible for losses from relying on it alone.</p>
+
+  <h2>Privacy</h2>
+  <p>Our <a href="/privacy/">privacy policy</a> explains what we collect and how to have it deleted.</p>
+
+  <h2>Law and contact</h2>
+  <p>
+    The laws of Pakistan apply to these terms. We may update them on this page. Questions? Email <a href={`mailto:${contact.email}`}>{contact.email}</a> or
+    call <a href={`tel:${contact.phoneTel}`}>{contact.phoneDisplay}</a>.
+  </p>
+</LegalPage>

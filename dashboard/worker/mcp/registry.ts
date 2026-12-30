@@ -10,8 +10,10 @@ type ToolDefinition<Input extends z.ZodObject> = {
   title: string;
   description: string;
   input: Input;
-  // Every tool reads or adds. Nothing here updates or deletes existing records.
+  // Every tool reads or adds; the one that updates touches only social posts that haven't gone out.
   access: "read" | "write";
+  /** Whether it publishes outside the CRM and website. */
+  openWorld?: boolean;
   run: (ctx: ToolContext, input: z.output<Input>) => Promise<unknown>;
 };
 
@@ -21,12 +23,13 @@ export type Tool = Omit<ToolDefinition<z.ZodObject>, "run"> & {
 };
 
 export function defineTool<Input extends z.ZodObject>(definition: ToolDefinition<Input>): Tool {
-  const { name, title, description, input, access } = definition;
+  const { name, title, description, input, access, openWorld } = definition;
   return {
     name,
     title,
     description,
     access,
+    openWorld,
     input,
     async call(ctx, rawInput) {
       const parsed = input.safeParse(rawInput ?? {});

@@ -1,0 +1,83 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { brand, contact, officeAddress } from '../data/site';
+---
+
+<LegalPage
+  title="Privacy Policy"
+  description="What Best Builders & Developers collects on this website, on WhatsApp, Facebook and Instagram, what we use it for, and how to have it deleted."
+  path="/privacy/"
+  updated="2026-12-30"
+>
+  <p>
+    This policy covers {brand} ("we"), {officeAddress.join(', ')}. It explains what we collect when you use this website, contact us, or comment on our
+    Facebook and Instagram, and what you can ask us to do with it.
+  </p>
+
+  <h2>When you visit this website</h2>
+  <ul>
+    <li>
+      <b>Our own statistics.</b> We count which pages are viewed and when someone taps WhatsApp, taps to call, or sends the callback form. Each count
+      holds the page, how you reached us, and your country, device type and browser. We use no cookies for this and don't store your IP address. A
+      visitor code that changes every day stops us counting the same person twice. We delete these records after 400 days.
+    </li>
+    <li>
+      <b>Meta Pixel.</b> Our pages load Meta's pixel, which tells Meta which pages you viewed and whether you contacted us, so we can show our ads to
+      people who are interested. Meta may set cookies and link this to your Facebook or Instagram account. You can control this in your Meta ad settings
+      or by blocking it in your browser.
+    </li>
+    <li>
+      <b>Services that deliver the site.</b> Cloudflare hosts it, Google supplies its fonts, and some pages show a Google map. Your browser contacts them
+      directly, so they receive your IP address.
+    </li>
+  </ul>
+
+  <h2>When you contact us</h2>
+  <p>
+    The callback form doesn't save anything on this website. It opens WhatsApp with your name, phone number and chosen project written in a message, and
+    nothing reaches us until you send it.
+  </p>
+  <p>
+    When you message, call or visit us, our team may record your name, phone number, what you are looking for or selling, and our conversations with you,
+    so we can follow up. If you ask us to sell a property, we also keep its details.
+  </p>
+
+  <h2>Facebook and Instagram</h2>
+  <p>
+    Our team manages our own Facebook Page and Instagram account from our internal system, which connects to them through Meta's official service. We use it to
+    publish our posts, see how they perform, and answer comments. From Meta it receives:
+  </p>
+  <ul>
+    <li>our own posts and their totals, such as views, likes and shares</li>
+    <li>our follower counts</li>
+    <li>comments on our posts: the text, the time, and the commenter's name or username where Meta provides it</li>
+  </ul>
+  <p>
+    We use this only to run our Page and account. We don't sell it, use it for advertising, or build profiles of commenters. When we disconnect an account,
+    our access to it is deleted at once.
+  </p>
+
+  <h2>Who can see it</h2>
+  <p>
+    Our staff, and the companies whose services we use to do this work: Cloudflare, which stores our data; Meta, including WhatsApp; Google; and AI
+    assistants our administrators use to work with our records. We don't sell personal information. We share it otherwise only where the law requires it.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <p>
+    We keep enquiry and customer records while we may still need them to serve you or to meet our legal duties. We keep copies of comments while they are
+    useful for running our Page and account.
+  </p>
+
+  <h2 id="delete">See, correct or delete your data</h2>
+  <p>
+    Email <a href={`mailto:${contact.email}?subject=Delete%20my%20data`}>{contact.email}</a> or message us
+    on <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a> with your name and phone number. If it is about a comment,
+    include your Facebook or Instagram name and a link to the post. We will delete what we hold about you within 30 days, unless the law requires us to
+    keep it, and tell you when it is done.
+  </p>
+  <p>Deleting our copy doesn't remove a comment from Facebook or Instagram. You can delete it there yourself.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, we will update this page and its date.</p>
+</LegalPage>

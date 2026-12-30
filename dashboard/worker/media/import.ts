@@ -24,8 +24,11 @@ export async function findImported(env: Env, folder: string, source: string): Pr
 /** Copies an image from a public https address or a data: URL into R2; a 422 means the image itself is at fault. */
 export async function importImage(env: Env, folder: string, source: string): Promise<ImportedImage> {
   if (!/^(https:\/\/|data:image\/)/i.test(source)) throw new ApiError(422, "it isn't a public https:// address");
-  const original = await download(source);
-  const key = await keyFor(folder, source);
+  return storeImage(env, await keyFor(folder, source), await download(source));
+}
+
+/** Resizes an image into R2 as the full and thumbnail pair. */
+export async function storeImage(env: Env, key: string, original: Blob): Promise<ImportedImage> {
   try {
     if (!("width" in (await env.IMAGES.info(original.stream() as never)))) throw new ApiError(422, "SVG images aren't supported");
     const full = await resize(env, original, 1600, 82);

@@ -28,8 +28,8 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Daily Search Console sync; every 5 minutes, start a landing build if listings changed.
-  "triggers": { "crons": ["30 2 * * *", "*/5 * * * *"] },
+  // Daily Search Console sync and cleanup; every 5 minutes, start a landing build if listings changed; every minute, send due social posts.
+  "triggers": { "crons": ["30 2 * * *", "*/5 * * * *", "* * * * *"] },
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "bbd-media" }],
   "images": { "binding": "IMAGES" },
   "ratelimits": [{ "name": "COLLECT_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],

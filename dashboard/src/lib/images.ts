@@ -39,7 +39,7 @@ async function encode(bitmap: ImageBitmap, maxEdge: number, quality: number): Pr
 }
 
 // Multipart isn't modelled by the typed client, so this posts the form directly.
-async function postImage<T>(path: string, file: File): Promise<T> {
+export async function postImage<T>(path: string, file: File): Promise<T> {
   const { full, thumb } = await preparePhoto(file);
   const form = new FormData();
   form.append("full", new File([full.blob], "full.webp", { type: "image/webp" }));
@@ -57,3 +57,7 @@ export const uploadPropertyPhoto = async (propertyId: string, file: File) =>
   (await postImage<PropertyPhotos>(`/api/crm/inventory/${encodeURIComponent(propertyId)}/photos`, file)).photos;
 
 export const uploadArticleImage = (articleId: string, file: File) => postImage<ArticleImage>(`/api/crm/articles/${encodeURIComponent(articleId)}/images`, file);
+
+export type SocialMedia = InferResponseType<typeof crm.social.media.images.$post, 201>["media"];
+
+export const uploadSocialImage = async (file: File) => (await postImage<{ media: SocialMedia }>("/api/crm/social/media/images", file)).media;

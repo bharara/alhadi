@@ -1,4 +1,4 @@
-// Read CRM and website data, and add leads and articles; updates and deletes stay in the dashboard.
+// Read CRM and website data, and add leads and articles; updates and deletes stay in the dashboard. Social media is in social-tools.ts.
 import { z } from "zod";
 import { all, first, newId } from "../db";
 import { ApiError } from "../http";
@@ -9,6 +9,7 @@ import { WEBSITE_PROJECT_SLUGS } from "../inventory/fields";
 import { normalizePhoneOrThrow, normalizeProspectFields, PROSPECT_STATUSES } from "../prospects/fields";
 import { insertProspect, loadProspect, PROSPECT_COUNT, PROSPECT_SELECT, prospectWhere, toProspect, type ProspectRow } from "../prospects/store";
 import { defineTool, type Tool } from "./registry";
+import { socialTools } from "./social-tools";
 import { describeSchema, MAX_ROWS, runReadOnlySql } from "./sql";
 
 const sqlTools: Tool[] = [
@@ -17,7 +18,7 @@ const sqlTools: Tool[] = [
     title: "Describe the database",
     access: "read",
     description:
-      "Lists the tables and views query_sql can read, with their CREATE statements. Main tables: prospects (leads) and prospect_touches (calls, WhatsApp, visits), inventory_items (properties, with web_* columns for the website), articles, web_events (site analytics, one row per pageview or enquiry), gsc_rows/gsc_daily (Google Search Console), team_members (dashboard users).",
+      "Lists the tables and views query_sql can read, with their CREATE statements. Main tables: prospects (leads) and prospect_touches (calls, WhatsApp, visits), inventory_items (properties, with web_* columns for the website), articles, web_events (site analytics, one row per pageview or enquiry), gsc_rows/gsc_daily (Google Search Console), social_posts and social_comments (Facebook and Instagram, with daily totals in social_post_metrics and social_account_metrics), team_members (dashboard users).",
     input: z.object({}),
     run: async ({ env }) => ({ tables: await describeSchema(env.DB) }),
   }),
@@ -157,5 +158,5 @@ const articleTools: Tool[] = [
   }),
 ];
 
-export const tools: Tool[] = [...sqlTools, ...prospectTools, ...articleTools];
+export const tools: Tool[] = [...sqlTools, ...prospectTools, ...articleTools, ...socialTools];
 export const toolsByName = new Map(tools.map((t) => [t.name, t]));

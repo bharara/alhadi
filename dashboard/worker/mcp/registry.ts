@@ -11,7 +11,7 @@ type ToolDefinition<Input extends z.ZodObject> = {
   description: string;
   input: Input;
   access: "read" | "write";
-  /** Whether it changes something that exists rather than adding. Only social posts that haven't gone out can be. */
+  /** Whether it changes something that exists rather than adding. Only draft articles and social posts that haven't gone out can be. */
   destructive?: boolean;
   /** Whether it publishes outside the CRM and website. */
   openWorld?: boolean;

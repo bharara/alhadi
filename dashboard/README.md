@@ -61,9 +61,11 @@ Admins can connect an AI app such as Claude to the CRM: in claude.ai, add a cust
 
 **Tools** (`worker/mcp/tools.ts`):
 - Read: `describe_data`, `query_sql` (one read-only SELECT, at most 200 rows), `search_prospects`, `get_prospect`, `list_articles`, `get_article`.
-- Add: `add_prospect` (never changes an existing lead with the same phone) and `create_article` (a draft unless `publish` is true; the body is sanitised like the editor's, and body and cover images are copied from public addresses).
-- Social (`worker/mcp/social-tools.ts`): `list_social_accounts`, `list_social_posts`, `get_social_post`, `get_social_stats`, `create_social_post`, `update_social_post`, `create_social_upload_link`, `list_social_comments`, `add_social_comment`. The AI must say whether a post is a draft, scheduled or sent now, and is told to publish only when asked.
-- Only posts that haven't gone out can be changed. There are no other update tools and no delete tools, on purpose.
+- Add: `add_prospect` (never changes an existing lead with the same phone) and `create_article` (a draft unless `publish` is true; the body is sanitised like the editor's, and body and cover images are copied from public addresses or upload links).
+- Change: `update_article`, drafts only.
+- Files: `create_upload_link` gives a one-hour address the AI sends an image or video to, for an article or a social post. Claude's workspace can only reach it once `crm.bestbuilderdeveloper.com` is an allowed domain in Claude's Capabilities settings.
+- Social (`worker/mcp/social-tools.ts`): `list_social_accounts`, `list_social_posts`, `get_social_post`, `get_social_stats`, `create_social_post`, `update_social_post`, `list_social_comments`, `add_social_comment`. The AI must say whether a post is a draft, scheduled or sent now, and is told to publish only when asked.
+- Only draft articles and posts that haven't gone out can be changed. There are no other update tools and no delete tools, on purpose.
 
 **Access:**
 - Only active admins can connect. Tokens act as that admin and every call is re-checked against their account, so deactivating them, removing admin, or changing their password disconnects their apps on the next call.
@@ -71,7 +73,7 @@ Admins can connect an AI app such as Claude to the CRM: in claude.ai, add a cust
 - Being stateless, an authorization code works more than once within its 5 minutes and refresh tokens don't rotate; PKCE and the per-call account check are what bound that.
 - Sign-ins share the dashboard's lockout (10 failures in 15 minutes).
 - `query_sql` can't read credential tables (`users`, invites, password links, login failures, `social_credentials`). The `team_members` view gives usernames and roles instead.
-- Every tool call is logged as an `[mcp:audit]` line with the admin, the app and the input. Query them with `cf observability telemetry query`.
+- Every tool call is logged as an `[mcp:audit]` line with the admin, the app and the input. Query them with `cf o11y telemetry query`.
 
 ## Site analytics
 

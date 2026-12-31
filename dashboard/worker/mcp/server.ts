@@ -7,7 +7,7 @@ import type { ToolContext } from "./registry";
 import { tools, toolsByName } from "./tools";
 
 const INSTRUCTIONS =
-  "The Best Builders & Developers CRM and website (bestbuilderdeveloper.com), a property dealer and developer in Faisalabad, Pakistan. Leads are prospects; properties are inventory_items; articles are published at /articles/. Read with the read tools or query_sql; add leads and articles with add_prospect and create_article. The *_social_* tools post to our Facebook Pages and Instagram accounts and read their stats and comments; save a draft unless the user asked to publish. You act as the signed-in admin and every call is audited. Apart from unsent social posts, nothing can be updated or deleted here: send people to the dashboard (crm.bestbuilderdeveloper.com) for that.";
+  "The Best Builders & Developers CRM and website (bestbuilderdeveloper.com), a property dealer and developer in Faisalabad, Pakistan. Leads are prospects; properties are inventory_items; articles are published at /articles/. Read with the read tools or query_sql; add leads and articles with add_prospect and create_article. The *_social_* tools post to our Facebook Pages and Instagram accounts and read their stats and comments; save a draft unless the user asked to publish. You act as the signed-in admin and every call is audited. Send files with create_upload_link. Apart from draft articles (update_article) and unsent social posts, nothing can be updated or deleted here: send people to the dashboard (crm.bestbuilderdeveloper.com) for that.";
 
 // The low-level server, so arguments reach tool.call() unparsed and are validated once.
 function createServer(ctx: ToolContext) {

@@ -9,7 +9,7 @@ import { mediaKey } from "../social/media";
 import { createPosts, listPosts, loadPost, postView, SEND_MODES, updatePost } from "../social/posts";
 import { MAX_COMMENT, MAX_MEDIA, MAX_TEXT } from "../social/rules";
 import { socialStats } from "../social/stats";
-import { createUploadLink, importMedia, UPLOAD_TYPES } from "../social/uploads";
+import { importMedia } from "../social/uploads";
 import { isoInstant } from "../validation";
 import type { Env } from "../env";
 import { defineTool, type Tool, type ToolContext } from "./registry";
@@ -25,7 +25,7 @@ const when = {
 const media = z
   .array(z.string().min(1).max(2000))
   .max(MAX_MEDIA)
-  .describe(`Up to ${MAX_MEDIA} photos, or one MP4/MOV video, in order. Each is a public https:// address, or the key from create_social_upload_link after the file was sent`);
+  .describe(`Up to ${MAX_MEDIA} photos, or one MP4/MOV video, in order. Each is a public https:// address, or the key from create_upload_link after the file was sent`);
 
 const resolve = async (env: Env, items: string[]) => {
   const keys: string[] = [];
@@ -96,15 +96,6 @@ export const socialTools: Tool[] = [
     input: z.object({ id, text: z.string().max(MAX_TEXT).optional(), media: media.optional(), ...when }),
     run: async (ctx, { id, text, media, mode, scheduled_at }) =>
       withDashboardUrl(ctx.env, await updatePost(ctx.env, asUser(ctx), id, { text, media: media && (await resolve(ctx.env, media)), send: { mode, scheduled_at } })),
-  }),
-  defineTool({
-    name: "create_social_upload_link",
-    title: "Get an upload link",
-    access: "write",
-    description:
-      'For a photo or video you have as a file: returns an upload_url and a key. Send the file with one PUT, e.g. curl -X PUT -H "Content-Type: video/mp4" --upload-file video.mp4 "<upload_url>", then give the key as media to create_social_post. Files up to 100 MB, images up to 10 MB. If you can\'t send files, tell the user to add it in the dashboard.',
-    input: z.object({ content_type: z.enum(UPLOAD_TYPES) }),
-    run: ({ env }, { content_type }) => createUploadLink(env, content_type),
   }),
   defineTool({
     name: "list_social_comments",

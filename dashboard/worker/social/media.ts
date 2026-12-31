@@ -13,6 +13,7 @@ export const newVideoKey = (type: VideoType) => `${FOLDER}v-${newId()}.${VIDEO_T
 
 const NOT_OURS = "Upload the file here first";
 export const videoKey = z.string().regex(/^social\/v-[\w.-]{1,80}$/, NOT_OURS);
+export const imageKey = z.string().regex(/^social\/i-[\w.-]{1,80}$/, NOT_OURS);
 export const mediaKey = z.string().regex(/^social\/[iv]-[\w.-]{1,80}$/, NOT_OURS);
 
 /** `duration` and `cover` are null when the browser couldn't read the video, or it didn't come from one. */

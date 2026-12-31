@@ -91,7 +91,7 @@ export async function loadArticleRow(env: Env, id: string): Promise<ArticleRow> 
 }
 
 /** Anyone can write drafts; what reaches the public site is an admin's call. */
-export function assertCanEdit(user: SessionUser, article: ArticleRow, nextStatus: ArticleStatus = article.status): void {
+export function assertCanEdit(user: Pick<SessionUser, "role">, article: ArticleRow, nextStatus: ArticleStatus = article.status): void {
   if (user.role !== "admin" && (article.status === "published" || nextStatus === "published")) throw new ApiError(403, "Only admins can publish or change published articles");
 }
 

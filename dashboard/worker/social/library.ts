@@ -3,8 +3,8 @@ import { articleCovers } from "../articles/store";
 import type { Env } from "../env";
 import { ApiError } from "../http";
 import { propertiesWithPhotos } from "../inventory/photos";
-import { photoFiles, photoUrls, type StoredPhoto } from "../media/storage";
-import { addImage } from "./uploads";
+import { copyPhoto, photoUrls, type StoredPhoto } from "../media/storage";
+import { newImageKey } from "./media";
 
 export async function library(env: Env) {
   const [properties, covers] = await Promise.all([propertiesWithPhotos(env.DB), articleCovers(env.DB)]);
@@ -30,11 +30,10 @@ export async function copyFromLibrary(env: Env, keys: string[]): Promise<string[
 /** Copies the files, so a post keeps them when the property or article changes. */
 export async function copyPhotos(env: Env, photos: StoredPhoto[]): Promise<string[]> {
   return Promise.all(
-    photos.map(async ({ key, width, height }) => {
-      const files = photoFiles(key);
-      const [full, thumb] = await Promise.all([env.PHOTOS.get(files.full), env.PHOTOS.get(files.thumb)]);
-      if (!full || !thumb) throw new ApiError(404, "That photo is no longer in the CRM");
-      return addImage(env, { width, height, full: (await full.blob()) as never, thumb: (await thumb.blob()) as never });
+    photos.map(async ({ key: from, ...size }) => {
+      const key = newImageKey();
+      if (!(await copyPhoto(env, from, key, size))) throw new ApiError(404, "That photo is no longer in the CRM");
+      return key;
     }),
   );
 }

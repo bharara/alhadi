@@ -67,7 +67,7 @@ export async function createArticle(env: Env, userId: string, input: NewArticle)
   return toArticle(env, await loadArticleRow(env, id));
 }
 
-async function importCover(env: Env, folder: string, url: string) {
+export async function importCover(env: Env, folder: string, url: string) {
   try {
     return await importImage(env, folder, url);
   } catch (error) {

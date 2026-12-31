@@ -34,3 +34,6 @@ export type SessionUser = { id: string; username: string; role: "admin" | "membe
 
 export type WorkerEnv = { Bindings: Env };
 export type AuthedEnv = { Bindings: Env; Variables: { user: SessionUser } };
+
+/** An address in the dashboard. */
+export const appUrl = (env: Env, path: string) => `${env.APP_URL.replace(/\/$/, "")}${path}`;

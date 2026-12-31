@@ -1,12 +1,10 @@
 import { newId, nowIso, stmt } from "../db";
 import type { Env } from "../env";
-import { ApiError } from "../http";
 import type { WebsiteProjectSlug } from "../inventory/fields";
-import { importImage } from "../media/import";
 import { deletePrefix } from "../media/storage";
 import { slugify, uniqueSlug } from "../slug";
 import { requestSiteRebuild } from "../site-build";
-import { importArticleImages } from "./images";
+import { importArticleImages, importCover } from "./images";
 import { sanitizeArticleHtml } from "./sanitize";
 import { articleFolder, loadArticleRow, toArticle } from "./store";
 
@@ -14,7 +12,7 @@ export type NewArticle = {
   title: string;
   excerpt?: string | null;
   body_html?: string;
-  cover_image_url?: string;
+  cover_image_url?: string | null;
   cover_alt?: string | null;
   tags?: string[];
   project_slug?: WebsiteProjectSlug | null;
@@ -65,13 +63,4 @@ export async function createArticle(env: Env, userId: string, input: NewArticle)
   }
   if (input.publish) await requestSiteRebuild(env);
   return toArticle(env, await loadArticleRow(env, id));
-}
-
-async function importCover(env: Env, folder: string, url: string) {
-  try {
-    return await importImage(env, folder, url);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 422) throw new ApiError(422, `Not saved, because the cover image couldn't be added: ${error.message}`);
-    throw error;
-  }
 }

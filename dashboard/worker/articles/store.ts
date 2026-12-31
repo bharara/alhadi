@@ -53,6 +53,8 @@ export async function articleCovers(db: Db): Promise<{ id: string; title: string
   return rows.map(({ id, title, ...cover }) => ({ id, title, cover }));
 }
 
+export const updatedAt = (row: ArticleRow) => row.updated_at ?? row.created_at;
+
 const SUMMARY_MAX = 160;
 
 export function toArticle(env: Env, row: ArticleRow) {
@@ -80,7 +82,7 @@ export function toArticle(env: Env, row: ArticleRow) {
     created_by_username: row.created_by_username,
     published_at: row.published_at,
     created_at: row.created_at,
-    updated_at: row.updated_at ?? row.created_at,
+    updated_at: updatedAt(row),
   };
 }
 

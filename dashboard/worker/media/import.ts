@@ -1,6 +1,6 @@
 import type { Env } from "../env";
 import { ApiError } from "../http";
-import { photoSize, putPhoto, type StoredPhoto } from "./storage";
+import { copyPhoto, isUploadedImage, photoSize, putPhoto, type StoredPhoto } from "./storage";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
@@ -19,10 +19,17 @@ export async function findImported(env: Env, folder: string, source: string): Pr
   return size && { key, ...size };
 }
 
-/** Copies an image from a public https address or a data: URL into R2; a 422 means the image itself is at fault. */
+/** Copies an image from a public https address, a data: URL or an upload link's key into R2; a 422 means the image itself is at fault. */
 export async function importImage(env: Env, folder: string, source: string): Promise<StoredPhoto> {
-  if (!/^(https:\/\/|data:image\/)/i.test(source)) throw new ApiError(422, "it isn't a public https:// address");
+  if (isUploadedImage(source)) return copyUpload(env, source, await keyFor(folder, source));
+  if (!/^(https:\/\/|data:image\/)/i.test(source)) throw new ApiError(422, "it isn't a public https:// address or an uploaded image");
   return storeImage(env, await keyFor(folder, source), await download(source));
+}
+
+async function copyUpload(env: Env, from: string, key: string): Promise<StoredPhoto> {
+  const size = await photoSize(env, from);
+  if (!size || !(await copyPhoto(env, from, key, size))) throw new ApiError(422, "no file was sent to its upload link, or it was sent over a day ago");
+  return { key, ...size };
 }
 
 /** Resizes an image into R2 as the full and thumbnail pair. */

@@ -1,9 +1,12 @@
 import { z } from "zod";
-import type { Env } from "../env";
+import type { Env, SessionUser } from "../env";
 import { ApiError } from "../http";
 import type { Caller } from "./caller";
 
 export type ToolContext = { env: Env; caller: Caller };
+
+/** Only active admins can connect. */
+export const asUser = ({ caller }: ToolContext): SessionUser => ({ id: caller.id, username: caller.username, role: "admin" });
 
 type ToolDefinition<Input extends z.ZodObject> = {
   name: string;
@@ -11,7 +14,7 @@ type ToolDefinition<Input extends z.ZodObject> = {
   description: string;
   input: Input;
   access: "read" | "write";
-  /** Whether it changes something that exists rather than adding. Only social posts that haven't gone out can be. */
+  /** Whether it changes something that exists rather than adding. */
   destructive?: boolean;
   /** Whether it publishes outside the CRM and website. */
   openWorld?: boolean;

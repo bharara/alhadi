@@ -8,7 +8,6 @@ import { MAX_RATIO, MIN_RATIO, VIDEO_TYPES, type Platform, type VideoType } from
 
 // Files live under social/: "social/i-<id>" is an image stored as a photo pair, "social/v-<id>.mp4" a video whose own key may also have a photo pair as its cover.
 const FOLDER = "social/";
-export const newImageKey = () => `${FOLDER}i-${newId()}`;
 export const newVideoKey = (type: VideoType) => `${FOLDER}v-${newId()}.${VIDEO_TYPES[type]}`;
 
 const NOT_OURS = "Upload the file here first";

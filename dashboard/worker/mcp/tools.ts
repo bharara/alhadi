@@ -1,14 +1,17 @@
-// Read CRM and website data, and add leads and articles; updates and deletes stay in the dashboard. Social media is in social-tools.ts.
+// Tools for leads, articles, files and SQL. Social media is in social-tools.ts.
 import { z } from "zod";
 import { all, first, newId } from "../db";
 import { ApiError } from "../http";
+import { appUrl, type Env } from "../env";
 import { createArticle } from "../articles/create";
+import { articleFields } from "../articles/fields";
 import { ALLOWED } from "../articles/sanitize";
 import { ARTICLE_SELECT, ARTICLE_STATUSES, searchArticles, toArticle, type ArticleRow } from "../articles/store";
-import { WEBSITE_PROJECT_SLUGS } from "../inventory/fields";
+import { updateDraft } from "../articles/update";
 import { normalizePhoneOrThrow, normalizeProspectFields, PROSPECT_STATUSES } from "../prospects/fields";
 import { insertProspect, loadProspect, PROSPECT_COUNT, PROSPECT_SELECT, prospectWhere, toProspect, type ProspectRow } from "../prospects/store";
-import { defineTool, type Tool } from "./registry";
+import { createUploadLink, UPLOAD_TYPES } from "../social/uploads";
+import { asUser, defineTool, type Tool } from "./registry";
 import { socialTools } from "./social-tools";
 import { describeSchema, MAX_ROWS, runReadOnlySql } from "./sql";
 
@@ -108,6 +111,37 @@ const prospectTools: Tool[] = [
   }),
 ];
 
+const uploadTools: Tool[] = [
+  defineTool({
+    name: "create_upload_link",
+    title: "Get an upload link",
+    access: "write",
+    description:
+      'For an image or video you have as a file, including one you made: returns an upload_url and a key. Send one file with one PUT, e.g. curl -X PUT -H "Content-Type: image/png" --upload-file chart.png "<upload_url>". Then give the key as an image in create_article or update_article, or as media in create_social_post; use it within a day. Each link takes one file, so get a new one for a corrected version. Images up to 10 MB, videos (social posts only) up to 100 MB. If your workspace isn\'t allowed to connect, tell the user to allow the domain crm.bestbuilderdeveloper.com under network egress in Claude\'s Capabilities settings (on a team plan, an owner does this) and start a new chat, or to add the file in the dashboard.',
+    input: z.object({ content_type: z.enum(UPLOAD_TYPES) }),
+    run: ({ env }, { content_type }) => createUploadLink(env, content_type),
+  }),
+];
+
+const IMAGE_SOURCES = "a public https:// address, the key from create_upload_link after the file was sent, or a small data:image/ URL";
+
+const articleInput = z
+  .object({
+    title: articleFields.title,
+    body_html: articleFields.body_html.describe(`HTML using only ${Object.keys(ALLOWED).join(", ")}; anything else is stripped. Each <img src alt> takes ${IMAGE_SOURCES}, and is copied to the site`),
+    cover_image_url: z.string().max(300_000).nullable().describe(`Image for the top of the article, its card and link previews; landscape works best. Takes ${IMAGE_SOURCES}`),
+    cover_alt: articleFields.cover_alt.describe("What the cover shows, for screen readers and search. Give it with every new cover"),
+    excerpt: articleFields.excerpt.describe("One or two sentences for cards and search results"),
+    tags: articleFields.tags,
+    project_slug: articleFields.project_slug.describe("Links the article to a project page"),
+    seo_title: articleFields.seo_title,
+    seo_description: articleFields.seo_description,
+    author_name: articleFields.author_name.describe("Byline; omit to credit Best Builders & Developers"),
+  })
+  .partial();
+
+const withDashboardUrl = <T extends { id: string }>(env: Env, article: T) => ({ ...article, dashboard_url: appUrl(env, `/articles/${article.id}`) });
+
 const articleTools: Tool[] = [
   defineTool({
     name: "list_articles",
@@ -137,26 +171,22 @@ const articleTools: Tool[] = [
     name: "create_article",
     title: "Create an article",
     access: "write",
-    description: `Adds an article. It is a draft unless publish is true; drafts can be reviewed and published from Dashboard → Articles (dashboard_url). The body is HTML using only ${Object.keys(ALLOWED).join(", ")}; anything else is stripped. Images (<img src alt>, and the cover) need public https:// addresses or small data:image/ URLs, and are copied to the site. If you only have an image as a file, leave it out and tell the user to add it in the dashboard. A published article appears on the site after the automatic rebuild, a few minutes later.`,
-    input: z.object({
-      title: z.string().trim().min(1).max(200),
-      body_html: z.string().max(300_000),
-      cover_image_url: z.string().max(300_000).optional().describe("Image for the top of the article, its card and link previews; landscape works best"),
-      cover_alt: z.string().max(200).optional().describe("What the cover shows, for screen readers and search"),
-      excerpt: z.string().max(400).optional().describe("One or two sentences for cards and search results"),
-      tags: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
-      project_slug: z.enum(WEBSITE_PROJECT_SLUGS).optional().describe("Links the article to a project page"),
-      seo_title: z.string().max(120).optional(),
-      seo_description: z.string().max(320).optional(),
-      author_name: z.string().max(120).optional().describe("Byline; omit to credit Best Builders & Developers"),
-      publish: z.boolean().default(false),
-    }),
-    run: async ({ env, caller }, input) => {
-      const article = await createArticle(env, caller.id, input);
-      return { ...article, dashboard_url: `${env.APP_URL.replace(/\/$/, "")}/articles/${article.id}` };
-    },
+    description:
+      "Adds an article. It is a draft unless publish is true; drafts can be reviewed and published from Dashboard → Articles (dashboard_url). A published article appears on the site after the automatic rebuild, a few minutes later.",
+    input: articleInput.required({ title: true, body_html: true }).extend({ publish: z.boolean().default(false) }),
+    run: async ({ env, caller }, input) => withDashboardUrl(env, await createArticle(env, caller.id, input)),
+  }),
+  defineTool({
+    name: "update_article",
+    title: "Change a draft article",
+    access: "write",
+    destructive: true,
+    description:
+      "Changes a draft article, e.g. to add images to it. Fields left out stay as they are; null clears one. body_html replaces the whole body: start from get_article's current one and keep everything the user didn't ask to change, including its images. Published articles can only be changed in the dashboard, which is also where drafts are published.",
+    input: articleInput.extend({ id: z.string().min(1).max(64), updated_at: z.string().max(64).describe("As get_article returned it, so changes made since aren't lost") }),
+    run: async (ctx, { id, ...changes }) => withDashboardUrl(ctx.env, await updateDraft(ctx.env, asUser(ctx), id, changes)),
   }),
 ];
 
-export const tools: Tool[] = [...sqlTools, ...prospectTools, ...articleTools, ...socialTools];
+export const tools: Tool[] = [...sqlTools, ...prospectTools, ...articleTools, ...uploadTools, ...socialTools];
 export const toolsByName = new Map(tools.map((t) => [t.name, t]));

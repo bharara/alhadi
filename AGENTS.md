@@ -6,6 +6,6 @@ Use the `cf` CLI for Cloudflare reads (logs, D1, builds); keep `wrangler` for de
 
 ## CRM errors
 
-The CRM is the `bbd-dashboard` Worker. Query its errors with `cf observability telemetry query`, filtering `$metadata.service` to `bbd-dashboard` and `$metadata.level` to `error`. SPA crashes happen in the browser and never reach these logs.
+The CRM is the `bbd-dashboard` Worker. Query its errors with `cf o11y telemetry query`, filtering `$metadata.service` to `bbd-dashboard` and `$metadata.level` to `error`. SPA crashes happen in the browser and never reach these logs.
 
 A missing-column D1 error during a deploy is usually transient: Workers Builds runs `pnpm run deploy` on push to `main`, which migrates before the new Worker goes live. Compare against `applied_at` in `d1_migrations`.

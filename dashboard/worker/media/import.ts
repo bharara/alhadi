@@ -1,7 +1,6 @@
 import type { Env } from "../env";
 import { ApiError } from "../http";
-import { imageKey } from "../social/media";
-import { copyPhoto, photoSize, putPhoto, type StoredPhoto } from "./storage";
+import { copyPhoto, isUploadedImage, photoSize, putPhoto, type StoredPhoto } from "./storage";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
@@ -22,8 +21,8 @@ export async function findImported(env: Env, folder: string, source: string): Pr
 
 /** Copies an image from a public https address, a data: URL or an upload link's key into R2; a 422 means the image itself is at fault. */
 export async function importImage(env: Env, folder: string, source: string): Promise<StoredPhoto> {
-  if (imageKey.safeParse(source).success) return copyUpload(env, source, await keyFor(folder, source));
-  if (!/^(https:\/\/|data:image\/)/i.test(source)) throw new ApiError(422, "it isn't a public https:// address");
+  if (isUploadedImage(source)) return copyUpload(env, source, await keyFor(folder, source));
+  if (!/^(https:\/\/|data:image\/)/i.test(source)) throw new ApiError(422, "it isn't a public https:// address or an uploaded image");
   return storeImage(env, await keyFor(folder, source), await download(source));
 }
 

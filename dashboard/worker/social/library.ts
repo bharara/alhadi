@@ -3,8 +3,7 @@ import { articleCovers } from "../articles/store";
 import type { Env } from "../env";
 import { ApiError } from "../http";
 import { propertiesWithPhotos } from "../inventory/photos";
-import { copyPhoto, photoUrls, type StoredPhoto } from "../media/storage";
-import { newImageKey } from "./media";
+import { copyPhoto, newImageKey, photoUrls, type StoredPhoto } from "../media/storage";
 
 export async function library(env: Env) {
   const [properties, covers] = await Promise.all([propertiesWithPhotos(env.DB), articleCovers(env.DB)]);

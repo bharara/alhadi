@@ -81,7 +81,7 @@ function Editor({ article, onChange }: { article: Article; onChange: (a: Article
 
   async function commit(extra: { status?: "draft" | "published" } = {}, message = "Saved") {
     const sent = form;
-    const next = await save.run({ ...changesOf(sent, saved), ...extra });
+    const next = await save.run({ ...changesOf(sent, saved), ...extra, updated_at: article.updated_at });
     if (!next) return;
     // The server's copy of every field, except the body as the editor wrote it (see `saved`).
     const synced = { ...formOf(next), body_html: sent.body_html };

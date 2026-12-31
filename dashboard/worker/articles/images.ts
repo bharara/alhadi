@@ -56,3 +56,12 @@ export async function importArticleImages(env: Env, html: string, folder: string
     el.setAttribute("height", String(copy.height));
   });
 }
+
+export async function importCover(env: Env, folder: string, url: string) {
+  try {
+    return await importImage(env, folder, url);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 422) throw new ApiError(422, `Not saved, because the cover image couldn't be added: ${error.message}`);
+    throw error;
+  }
+}

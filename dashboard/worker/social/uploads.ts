@@ -1,10 +1,10 @@
 import { sign, verify } from "hono/jwt";
 import { z } from "zod";
-import type { Env } from "../env";
+import { appUrl, type Env } from "../env";
 import { ApiError } from "../http";
 import { readImage, storeImage } from "../media/import";
-import { putPhoto, type PhotoSize } from "../media/storage";
-import { mediaKey, newImageKey, newVideoKey } from "./media";
+import { newImageKey, photoFiles, putPhoto, type PhotoSize } from "../media/storage";
+import { mediaKey, newVideoKey } from "./media";
 import { isVideoType, MAX_VIDEO_BYTES, VIDEO_TYPES, type VideoType } from "./rules";
 
 type ResizedImage = PhotoSize & { full: Blob; thumb: Blob };
@@ -86,6 +86,7 @@ export async function finishVideo(env: Env, key: string, uploadId: string, parts
 // Upload links let an AI app send a file with one PUT, without a dashboard session.
 const LINK_TTL_S = 60 * 60;
 const LINK_MAX_BYTES = 100 * 1024 * 1024;
+const LINK_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const linkSecret = (env: Env) => `bbd-social-upload\0${env.SESSION_SECRET}`;
 const linkClaims = z.object({ key: mediaKey, type: z.string() });
 export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"] as const;
@@ -93,20 +94,22 @@ export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "video/mp4
 export async function createUploadLink(env: Env, type: (typeof UPLOAD_TYPES)[number]) {
   const key = isVideoType(type) ? newVideoKey(type) : newImageKey();
   const token = await sign({ key, type, exp: Math.floor(Date.now() / 1000) + LINK_TTL_S }, linkSecret(env), "HS256");
-  return { key, upload_url: `${env.APP_URL.replace(/\/$/, "")}/api/social-upload/${token}`, method: "PUT", content_type: type, max_bytes: LINK_MAX_BYTES, expires_in_seconds: LINK_TTL_S };
+  return { key, upload_url: appUrl(env, `/api/social-upload/${token}`), method: "PUT", content_type: type, max_bytes: isVideoType(type) ? LINK_MAX_BYTES : LINK_MAX_IMAGE_BYTES, expires_in_seconds: LINK_TTL_S };
 }
 
 export async function receiveUpload(env: Env, token: string, request: Request): Promise<{ key: string }> {
   const claims = linkClaims.safeParse(await verify(token, linkSecret(env), "HS256").catch(() => null));
   if (!claims.success) throw new ApiError(403, "This upload link has expired. Ask for a new one");
   const { key, type } = claims.data;
+  // What used the first file has already copied it.
+  if (await env.PHOTOS.head(isVideoType(type) ? key : photoFiles(key).full)) throw new ApiError(409, "This upload link was already used. Ask for a new one");
   const size = Number(request.headers.get("Content-Length"));
   if (!request.body || !size) throw new ApiError(411, "Send the file as the request body, with its Content-Length");
   if (isVideoType(type)) {
     if (size > LINK_MAX_BYTES) throw new ApiError(413, "Upload links take files up to 100 MB. Use the dashboard for larger videos");
     await env.PHOTOS.put(key, request.body as never, { httpMetadata: { contentType: type } });
   } else {
-    if (size > 10 * 1024 * 1024) throw new ApiError(413, "Images can be up to 10 MB");
+    if (size > LINK_MAX_IMAGE_BYTES) throw new ApiError(413, "Images can be up to 10 MB");
     await explaining("The file can't be used", async () => storeImage(env, key, await request.blob()));
   }
   return { key };

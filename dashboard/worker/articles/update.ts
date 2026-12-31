@@ -2,35 +2,40 @@ import { z } from "zod";
 import { first, nowIso, stmt } from "../db";
 import type { Env, SessionUser } from "../env";
 import { ApiError } from "../http";
-import { WEBSITE_PROJECT_SLUGS } from "../inventory/fields";
 import { deletePhotos } from "../media/storage";
 import { requestSiteRebuild } from "../site-build";
 import { slugSchema } from "../slug";
-import { optionalText, requiredText } from "../validation";
-import { importArticleImages } from "./images";
+import { articleFields } from "./fields";
+import { importArticleImages, importCover } from "./images";
 import { sanitizeArticleHtml } from "./sanitize";
-import { ARTICLE_STATUSES, articleFolder, assertCanEdit, loadArticleRow, toArticle, type ArticleRow } from "./store";
+import { ARTICLE_STATUSES, articleFolder, assertCanEdit, loadArticleRow, toArticle, updatedAt, type ArticleRow } from "./store";
 
 export const articleUpdate = z
   .object({
-    title: requiredText(200),
+    ...articleFields,
     slug: slugSchema,
-    excerpt: optionalText(400),
-    body_html: z.string().max(300_000, "The article is too long"),
     cover: z.object({ key: z.string().min(1).max(200), width: z.number().int().min(1).max(4000), height: z.number().int().min(1).max(4000) }).nullable(),
-    cover_alt: optionalText(200),
-    seo_title: optionalText(120),
-    seo_description: optionalText(320),
-    tags: z.array(z.string().trim().min(1).max(40)).max(10),
-    project_slug: z.enum(WEBSITE_PROJECT_SLUGS).nullable(),
     featured: z.boolean(),
-    author_name: optionalText(120),
     status: z.enum(ARTICLE_STATUSES),
+    /** The version the changes were made to. */
+    updated_at: z.string().max(64),
   })
   .partial();
+type ArticleUpdate = z.output<typeof articleUpdate>;
 
-/** Saves changes to the article as `current` was loaded; a 409 means its status changed since. */
-export async function updateArticle(env: Env, user: Pick<SessionUser, "role">, current: ArticleRow, body: z.output<typeof articleUpdate>) {
+const changedMeanwhile = () => new ApiError(409, "Someone changed this article since you opened it. Load it again and redo your changes.");
+
+/** Changes a draft for an AI app, which gives a cover by its address. */
+export async function updateDraft(env: Env, user: SessionUser, id: string, { cover_image_url, ...changes }: Omit<ArticleUpdate, "cover" | "status"> & { cover_image_url?: string | null }) {
+  const current = await loadArticleRow(env, id);
+  if (current.status !== "draft") throw new ApiError(409, "This article is published, so it can only be changed in the dashboard");
+  if (cover_image_url === undefined) return updateArticle(env, user, current, changes);
+  const cover = cover_image_url ? await importCover(env, articleFolder(id), cover_image_url) : null;
+  return updateArticle(env, user, current, { ...changes, cover, cover_alt: changes.cover_alt ?? null });
+}
+
+export async function updateArticle(env: Env, user: SessionUser, current: ArticleRow, body: ArticleUpdate) {
+  if (body.updated_at !== undefined && body.updated_at !== updatedAt(current)) throw changedMeanwhile();
   const status = body.status ?? current.status;
   assertCanEdit(user, current, status);
 
@@ -57,9 +62,9 @@ export async function updateArticle(env: Env, user: Pick<SessionUser, "role">, c
   const entries = Object.entries(columns);
   if (entries.length) {
     const sets = entries.map(([k]) => `${k} = ?`).join(", ");
-    // Importing images takes seconds, so the status the permission check relied on may have changed.
-    const { meta } = await stmt(env.DB, `UPDATE articles SET ${sets}, updated_at = ? WHERE id = ? AND status = ?`, [...entries.map(([, v]) => v), nowIso(), current.id, current.status]).run();
-    if (!meta.changes) throw new ApiError(409, "Someone published, unpublished or deleted this article while you were saving. Reload it and try again.");
+    // Checked again here because importing images takes seconds.
+    const { meta } = await stmt(env.DB, `UPDATE articles SET ${sets}, updated_at = ? WHERE id = ? AND updated_at IS ?`, [...entries.map(([, v]) => v), nowIso(), current.id, current.updated_at]).run();
+    if (!meta.changes) throw changedMeanwhile();
     if (current.status === "published" || status === "published") await requestSiteRebuild(env);
   }
   // A replaced cover is deleted unless the article body still shows it.

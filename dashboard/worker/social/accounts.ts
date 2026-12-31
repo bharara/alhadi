@@ -1,5 +1,5 @@
 import { all, first, newId, nowIso, run, stmt, type Db } from "../db";
-import type { Env } from "../env";
+import { appUrl, type Env } from "../env";
 import { ApiError } from "../http";
 import { MetaError, type Target } from "./meta/graph";
 import { accountsFromCode, signInUrl, type MetaApp } from "./meta/signin";
@@ -9,7 +9,7 @@ export type AccountStatus = "connected" | "needs_reauth" | "disconnected";
 export type AccountRow = { id: string; platform: Platform; external_id: string; name: string; status: AccountStatus; status_detail: string | null; missing_permissions: string | null; synced_at: string | null };
 export const ACCOUNT_SELECT = "SELECT a.id, a.platform, a.external_id, a.name, a.status, a.status_detail, a.missing_permissions, a.synced_at FROM social_accounts a";
 
-export const callbackUrl = (env: Env) => `${env.APP_URL.replace(/\/$/, "")}/api/crm/social/connect/callback`;
+export const callbackUrl = (env: Env) => appUrl(env, "/api/crm/social/connect/callback");
 
 export function metaApp(env: Env): MetaApp | null {
   const { META_APP_ID: id, META_APP_SECRET: secret, META_LOGIN_CONFIG_ID: configId } = env;

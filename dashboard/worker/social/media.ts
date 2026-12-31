@@ -8,12 +8,10 @@ import { MAX_RATIO, MIN_RATIO, VIDEO_TYPES, type Platform, type VideoType } from
 
 // Files live under social/: "social/i-<id>" is an image stored as a photo pair, "social/v-<id>.mp4" a video whose own key may also have a photo pair as its cover.
 const FOLDER = "social/";
-export const newImageKey = () => `${FOLDER}i-${newId()}`;
 export const newVideoKey = (type: VideoType) => `${FOLDER}v-${newId()}.${VIDEO_TYPES[type]}`;
 
 const NOT_OURS = "Upload the file here first";
 export const videoKey = z.string().regex(/^social\/v-[\w.-]{1,80}$/, NOT_OURS);
-export const imageKey = z.string().regex(/^social\/i-[\w.-]{1,80}$/, NOT_OURS);
 export const mediaKey = z.string().regex(/^social\/[iv]-[\w.-]{1,80}$/, NOT_OURS);
 
 /** `duration` and `cover` are null when the browser couldn't read the video, or it didn't come from one. */

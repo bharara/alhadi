@@ -11,10 +11,9 @@ import { MAX_COMMENT, MAX_MEDIA, MAX_TEXT } from "../social/rules";
 import { socialStats } from "../social/stats";
 import { importMedia } from "../social/uploads";
 import { isoInstant } from "../validation";
-import type { Env } from "../env";
-import { defineTool, type Tool, type ToolContext } from "./registry";
+import { appUrl, type Env } from "../env";
+import { asUser, defineTool, type Tool } from "./registry";
 
-const asUser = ({ caller }: ToolContext) => ({ id: caller.id, username: caller.username, role: "admin" as const });
 const id = z.string().min(1).max(64);
 const page = { limit: z.number().int().min(1).max(100).default(25), offset: z.number().int().min(0).default(0) };
 
@@ -33,7 +32,7 @@ const resolve = async (env: Env, items: string[]) => {
   return keys;
 };
 
-const withDashboardUrl = <T extends { id: string }>(env: Env, post: T) => ({ ...post, dashboard_url: `${env.APP_URL.replace(/\/$/, "")}/social/posts/${post.id}` });
+const withDashboardUrl = <T extends { id: string }>(env: Env, post: T) => ({ ...post, dashboard_url: appUrl(env, `/social/posts/${post.id}`) });
 
 export const socialTools: Tool[] = [
   defineTool({

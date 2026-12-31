@@ -1,7 +1,12 @@
+import { newId } from "../db";
 import type { Env } from "../env";
 
 export type PhotoSize = { width: number; height: number };
 export type StoredPhoto = PhotoSize & { key: string };
+
+// Uploads wait under social/, whose nightly cleanup deletes the ones no post uses.
+export const newImageKey = () => `social/i-${newId()}`;
+export const isUploadedImage = (key: string) => /^social\/i-[\w.-]{1,80}$/.test(key);
 
 // Each photo is two R2 objects under one key: the full image and its thumbnail.
 export const photoFiles = (key: string) => ({ full: `${key}-1600.webp`, thumb: `${key}-600.webp` });

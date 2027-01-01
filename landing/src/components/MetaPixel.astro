@@ -27,14 +27,12 @@
     const property = document.body.dataset.property;
     if (property) fbq('track', 'ViewContent', { content_name: property, content_category: 'property' });
 
-    // fbevents.js is ~90 KB; fetch it once the page has rendered so it never delays first paint.
-    const load = () => {
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.append(script);
-    };
-    if (document.readyState === 'complete') load();
-    else addEventListener('load', load, { once: true });
+    // Fetch fbevents.js now, not on window load: property pages load photos for seconds, and a visitor
+    // who leaves (or jumps to WhatsApp) before then took their queued events with them. Async, so it
+    // still doesn't block rendering.
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.append(script);
   }
 </script>
